@@ -1,0 +1,577 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ══════════════════════════════════════════════════════════════════════════════
+ * Webbound Design System
+ *
+ * LIGHT MODE  →  Cal.com / Intercom design language (calcDesign.md)
+ *   • Canvas: Soft cream ground #f5f1ec (deliberately warm, not pure white)
+ *   • Surfaces: Floating white cards #ffffff (surface-1), warm cream #ebe7e1 (surface-2)
+ *   • Primary / Ink: Charcoal #111111 (system primary for CTAs, headlines, body)
+ *   • Secondary Ink: #626260 (muted), #7b7b78 (subtle), #9c9fa5 (tertiary)
+ *   • Hairlines: Warm gray #d3cec6, soft #ebe7e1
+ *   • Feature Highlight: Fin Orange #ff5600
+ *   • Report / Analytics Palette: report-blue #65b5ff, report-green #0bdf50, report-orange #fe4c02, report-cyan #03b2cb
+ *   • Semantic: Error #c41c1c, Success #0bdf50
+ *
+ * DARK MODE   →  Linear design language (linearDesign.md)
+ *   • Canvas: Deepest near-pure-black #010102 with faint blue tint
+ *   • Four-step surface ladder: #0f1011 (surface-1) → #141516 (surface-2) → #18191a (surface-3) → #191a1b (surface-4)
+ *   • Primary Accent: Linear lavender-blue #5e6ad2 (hover #828fff, focus #5e69d1)
+ *   • Ink: #f7f8f8 (primary), #d0d6e0 (muted), #8a8f98 (subtle), #62666d (tertiary)
+ *   • Hairlines: #23252a, strong #34343a
+ *   • Semantic Success: #27a644
+ * ══════════════════════════════════════════════════════════════════════════════
+ */
+
+/* ─── LIGHT MODE (Cal.com / Intercom - calcDesign.md) ─────────────────────── */
+:root {
+  /* ── Canvas & Surfaces (Cal.com / calcDesign.md) ────────────────────────── */
+  --canvas:             #f5f1ec;   /* Cal: canvas — soft cream-white ground */
+  --background:         #f5f1ec;   /* Default page background */
+  --background-subtle:  #ede9e3;   /* Cal: slightly deeper cream ground */
+  --surface:            #ffffff;   /* Cal: surface-1 — floating white card */
+  --surface-1:          #ffffff;   /* Cal: surface-1 alias */
+  --surface-card:       #f5f5f5;   /* Feature cards, stat cards, testimonials, badge pills */
+  --surface-raised:     #ffffff;   /* Cal: elevated card surface */
+  --surface-overlay:    #ebe7e1;   /* Cal: surface-2 — warm cream for table alt rows/hover */
+  --surface-2:          #ebe7e1;   /* Cal: surface-2 alias */
+  --inverse-canvas:     #000000;   /* Cal: inverse-canvas */
+  --hairline:           #d3cec6;   /* Cal: hairline — 1px warm gray border */
+  --hairline-soft:      #ebe7e1;   /* Cal: hairline-soft */
+
+  /* ── Card & Popover ─────────────────────────────────────────────────────── */
+  --card:               #f5f5f5;   /* Feature cards & stat cards */
+  --card-foreground:    #111111;   /* Cal: ink */
+  --popover:            #ffffff;
+  --popover-foreground: #111111;
+
+  /* ── System Primary & Accent (Fin Orange #ff5600) ────────────────────────── */
+  --primary:            #ff5600;   /* Fin Orange primary — CTAs, active pills, highlights */
+  --primary-foreground: #ffffff;   /* on-primary */
+  --accent:             #ff5600;   /* Fin Orange accent */
+  --accent-hover:       #e04c00;   /* Fin Orange hover */
+  --accent-focus:       #cc4500;   /* Fin Orange focused input & button border */
+  --accent-subtle:      rgba(255, 86, 0, 0.12);
+  --accent-foreground:  #ffffff;
+
+  /* ── Feature Highlight / Fin Orange & Brand Blue (Cal.com / calcDesign.md) ─ */
+  --fin-orange:         #ff5600;   /* Cal: fin-orange AI accent */
+  --highlight:          #ff5600;   /* Fin orange badge & highlight */
+  --highlight-subtle:   rgba(255, 86, 0, 0.12);
+  --brand-blue:         #0007cb;   /* Cal: brand-blue saturated accent */
+
+  /* ── Secondary & Muted ──────────────────────────────────────────────────── */
+  --secondary:          #ebe7e1;   /* Cal: surface-2 */
+  --secondary-foreground: #111111;
+  --muted:              #ebe7e1;
+  --muted-foreground:   #7b7b78;   /* Cal: ink-subtle */
+
+  /* ── Borders & Inputs (Cal.com: Warm Hairlines) ─────────────────────────── */
+  --border:             #d3cec6;   /* Cal: hairline — warm gray 1px border */
+  --border-subtle:      #ebe7e1;   /* Cal: hairline-soft */
+  --border-strong:      #bab5ae;   /* Cal: high-contrast hairline */
+  --input:              #d3cec6;
+  --ring:               #ff5600;   /* Fin Orange focus ring */
+
+  /* ── Semantic Status (Cal.com) ──────────────────────────────────────────── */
+  --destructive:        #c41c1c;   /* Cal: semantic-error */
+  --destructive-foreground: #ffffff;
+  --success:            #0bdf50;   /* Cal: semantic-success — vibrant green */
+  --success-subtle:     rgba(11, 223, 80, 0.12);
+  --warning:            #ff5600;   /* Cal: fin-orange / report-orange */
+  --warning-subtle:     rgba(255, 86, 0, 0.12);
+  --error:              #c41c1c;   /* Cal: semantic-error */
+  --error-subtle:       rgba(196, 28, 28, 0.09);
+  --info:               #03b2cb;   /* Cal: report-cyan */
+  --info-subtle:        rgba(3, 178, 203, 0.10);
+
+  /* ── Text Typography (Cal.com: Charcoal Type System) ────────────────────── */
+  --text-primary:       #111111;   /* Cal: ink — charcoal headlines & body */
+  --text-secondary:     #626260;   /* Cal: ink-muted */
+  --text-tertiary:      #7b7b78;   /* Cal: ink-subtle */
+  --text-quaternary:    #9c9fa5;   /* Cal: ink-tertiary */
+  --text-inverse:       #ffffff;
+  --text-placeholder:   #9c9fa5;
+
+  /* ── Typography & Tracking (Linear scale + Cal Saans rhythm) ────────────── */
+  --font-sans:          'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:          'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --tracking-display:   -0.04em;
+  --tracking-heading:   -0.025em;
+  --tracking-subhead:   -0.012em;
+  --tracking-body:      -0.003em;
+  --tracking-caption:   0em;
+  --tracking-eyebrow:   0.03em;
+
+  /* ── Radii (Cal.com & Linear: 8px default, 12px cards, 16px panels) ─────── */
+  --radius:             0.5rem;    /* 8px: buttons, inputs */
+  --radius-xs:          0.25rem;   /* 4px: chips, badges */
+  --radius-sm:          0.375rem;  /* 6px: tags */
+  --radius-md:          0.5rem;    /* 8px: buttons, inputs */
+  --radius-lg:          0.75rem;   /* 12px: cards */
+  --radius-xl:          1rem;      /* 16px: panels */
+  --radius-2xl:         1.5rem;    /* 24px: banners */
+  --radius-full:        9999px;
+
+  /* ── Elevation (Cal.com: Hairline cards, restrained soft shadows) ───────── */
+  --shadow-xs:          0 1px 2px rgba(17, 17, 17, 0.04);
+  --shadow-sm:          0 1px 3px rgba(17, 17, 17, 0.06), 0 1px 2px rgba(17, 17, 17, 0.03);
+  --shadow-md:          0 4px 8px rgba(17, 17, 17, 0.05), 0 2px 4px rgba(17, 17, 17, 0.03);
+  --shadow-lg:          0 8px 16px rgba(17, 17, 17, 0.06), 0 4px 6px rgba(17, 17, 17, 0.03);
+  --shadow-xl:          0 16px 24px rgba(17, 17, 17, 0.08), 0 8px 10px rgba(17, 17, 17, 0.03);
+  --shadow-accent:      0 4px 16px rgba(255, 86, 0, 0.28);
+
+  /* ── Sidebar (Cal.com: White card surface on cream canvas) ───────────────── */
+  --sidebar:            #ffffff;
+  --sidebar-foreground: #111111;
+  --sidebar-primary:    #ff5600;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent:     rgba(255, 86, 0, 0.08);
+  --sidebar-accent-foreground: #ff5600;
+  --sidebar-border:     #d3cec6;
+  --sidebar-ring:       #ff5600;
+
+  /* ── Metric Card Tints (Cal.com Report Palette) ─────────────────────────── */
+  --tint-indigo:        rgba(101, 181, 255, 0.12); /* Cal: report-blue #65b5ff */
+  --tint-emerald:       rgba(11, 223, 80, 0.12);   /* Cal: report-green #0bdf50 */
+  --tint-amber:         rgba(255, 86, 0, 0.11);    /* Cal: fin-orange #ff5600 */
+  --tint-sky:           rgba(3, 178, 203, 0.11);   /* Cal: report-cyan #03b2cb */
+}
+
+/* ─── DARK MODE (Linear Canvas + #F5A623 Golden Amber Accent) ─────────────── */
+.dark {
+  /* ── Canvas & Surfaces (Linear: Four-step Surface Ladder) ────────────────── */
+  --background:         #010102;   /* Linear: canvas — near-pure black, faint blue tint */
+  --background-subtle:  #0a0a0d;
+  --surface:            #0f1011;   /* Linear: surface-1 — cards, panels */
+  --surface-card:       #0f1011;   /* Linear: surface-1 card */
+  --surface-raised:     #141516;   /* Linear: surface-2 — featured cards, hovered */
+  --surface-overlay:    #18191a;   /* Linear: surface-3 — sub-nav, dropdowns */
+
+  /* ── Card & Popover ─────────────────────────────────────────────────────── */
+  --card:               #0f1011;
+  --card-foreground:    #f7f8f8;   /* Linear: ink */
+  --popover:            #141516;
+  --popover-foreground: #f7f8f8;
+
+  /* ── System Primary & Accent (#F5A623 Golden Amber) ─────────────────────── */
+  --primary:            #F5A623;   /* Signature Golden Amber primary */
+  --primary-foreground: #010102;   /* High-contrast crisp dark text on amber buttons */
+  --accent:             #F5A623;   /* Golden Amber accent */
+  --accent-hover:       #fdb849;   /* Lighter amber hover */
+  --accent-focus:       #d98a13;   /* Focused amber */
+  --accent-subtle:      rgba(245, 166, 35, 0.14);
+  --accent-foreground:  #010102;
+
+  /* ── Feature Highlight / Badge Accent ───────────────────────────────────── */
+  --highlight:          #F5A623;
+  --highlight-subtle:   rgba(245, 166, 35, 0.14);
+
+  /* ── Secondary & Muted ──────────────────────────────────────────────────── */
+  --secondary:          #18191a;   /* Linear: surface-3 */
+  --secondary-foreground: #f7f8f8;
+  --muted:              #191a1b;   /* Linear: surface-4 */
+  --muted-foreground:   #8a8f98;   /* Linear: ink-subtle */
+
+  /* ── Borders & Inputs (Linear: Hairline Ladder) ─────────────────────────── */
+  --border:             #23252a;   /* Linear: hairline */
+  --border-subtle:      #1a1b1e;
+  --border-strong:      #34343a;   /* Linear: hairline-strong */
+  --input:              #23252a;
+  --ring:               #F5A623;
+
+  /* ── Semantic Status (Linear) ───────────────────────────────────────────── */
+  --destructive:        #ef4444;
+  --destructive-foreground: #ffffff;
+  --success:            #27a644;   /* Linear: semantic-success */
+  --success-subtle:     rgba(39, 166, 68, 0.14);
+  --warning:            #F5A623;
+  --warning-subtle:     rgba(245, 166, 35, 0.14);
+  --error:              #ef4444;
+  --error-subtle:       rgba(239, 68, 68, 0.12);
+  --info:               #60a5fa;
+  --info-subtle:        rgba(96, 165, 250, 0.12);
+
+  /* ── Text Typography (Linear: Light Gray Type System) ───────────────────── */
+  --text-primary:       #f7f8f8;   /* Linear: ink */
+  --text-secondary:     #d0d6e0;   /* Linear: ink-muted */
+  --text-tertiary:      #8a8f98;   /* Linear: ink-subtle */
+  --text-quaternary:    #62666d;   /* Linear: ink-tertiary */
+  --text-inverse:       #010102;
+  --text-placeholder:   #62666d;
+
+  /* ── Elevation (Linear: Surface Ladder Depth, No Drop Shadows) ─────────── */
+  --shadow-xs:          0 1px 2px rgba(0, 0, 0, 0.50);
+  --shadow-sm:          0 1px 3px rgba(0, 0, 0, 0.60), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-md:          0 4px 8px rgba(0, 0, 0, 0.60), 0 2px 4px rgba(0, 0, 0, 0.40);
+  --shadow-lg:          0 8px 16px rgba(0, 0, 0, 0.70), 0 4px 6px rgba(0, 0, 0, 0.40);
+  --shadow-xl:          0 16px 24px rgba(0, 0, 0, 0.80), 0 8px 10px rgba(0, 0, 0, 0.40);
+  --shadow-accent:      0 4px 20px rgba(245, 166, 35, 0.28);
+
+  /* ── Sidebar (Linear: Canvas #010102 Level) ─────────────────────────────── */
+  --sidebar:            #010102;
+  --sidebar-foreground: #f7f8f8;
+  --sidebar-primary:    #F5A623;
+  --sidebar-primary-foreground: #010102;
+  --sidebar-accent:     rgba(245, 166, 35, 0.12);
+  --sidebar-accent-foreground: #F5A623;
+  --sidebar-border:     #23252a;
+  --sidebar-ring:       #F5A623;
+
+  /* ── Metric Card Tints (Linear: Subtle on near-black) ───────────────────── */
+  --tint-indigo:        rgba(245, 166, 35, 0.12);
+  --tint-emerald:       rgba(39, 166, 68, 0.11);
+  --tint-amber:         rgba(245, 166, 35, 0.14);
+  --tint-sky:           rgba(96, 165, 250, 0.11);
+}
+
+/* ─── Tailwind v4 Theme Bridge ────────────────────────────────────────────── */
+@theme inline {
+  --color-background:           var(--background);
+  --color-background-subtle:    var(--background-subtle);
+  --color-surface:              var(--surface);
+  --color-surface-card:         var(--surface-card);
+  --color-surface-raised:       var(--surface-raised);
+  --color-surface-overlay:      var(--surface-overlay);
+  --color-border:               var(--border);
+  --color-border-subtle:        var(--border-subtle);
+  --color-border-strong:        var(--border-strong);
+  --color-text-primary:         var(--text-primary);
+  --color-text-secondary:       var(--text-secondary);
+  --color-text-tertiary:        var(--text-tertiary);
+  --color-text-quaternary:      var(--text-quaternary);
+  --color-text-inverse:         var(--text-inverse);
+  --color-text-placeholder:     var(--text-placeholder);
+  --color-accent:               var(--accent);
+  --color-accent-hover:         var(--accent-hover);
+  --color-accent-focus:         var(--accent-focus);
+  --color-accent-subtle:        var(--accent-subtle);
+  --color-accent-foreground:    var(--accent-foreground);
+  --color-highlight:            var(--highlight);
+  --color-highlight-subtle:     var(--highlight-subtle);
+  --color-success:              var(--success);
+  --color-success-subtle:       var(--success-subtle);
+  --color-warning:              var(--warning);
+  --color-warning-subtle:       var(--warning-subtle);
+  --color-error:                var(--error);
+  --color-error-subtle:         var(--error-subtle);
+  --color-info:                 var(--info);
+  --color-info-subtle:          var(--info-subtle);
+  --color-primary:              var(--primary);
+  --color-primary-foreground:   var(--primary-foreground);
+  --color-secondary:            var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:                var(--muted);
+  --color-muted-foreground:     var(--muted-foreground);
+  --color-destructive:          var(--destructive);
+  --color-card:                 var(--card);
+  --color-card-foreground:      var(--card-foreground);
+  --color-popover:              var(--popover);
+  --color-popover-foreground:   var(--popover-foreground);
+  --color-sidebar:              var(--sidebar);
+  --color-sidebar-foreground:   var(--sidebar-foreground);
+  --color-sidebar-primary:      var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent:       var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border:       var(--sidebar-border);
+  --color-tint-indigo:          var(--tint-indigo);
+  --color-tint-emerald:         var(--tint-emerald);
+  --color-tint-amber:           var(--tint-amber);
+  --color-tint-sky:             var(--tint-sky);
+  --font-sans:                  var(--font-sans);
+  --font-mono:                  var(--font-mono);
+  --shadow-accent:              var(--shadow-accent);
+}
+
+/* ─── Base Styles ─────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.20s ease, color 0.20s ease;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: var(--tracking-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* ─── Typography Utilities ────────────────────────────────────────────────── */
+.tracking-display  { letter-spacing: var(--tracking-display); }
+.tracking-heading  { letter-spacing: var(--tracking-heading); }
+.tracking-subhead  { letter-spacing: var(--tracking-subhead); }
+.tracking-eyebrow  { letter-spacing: var(--tracking-eyebrow); }
+
+h1, h2, h3 {
+  letter-spacing: var(--tracking-heading);
+  line-height: 1.20;
+  font-weight: 600;
+}
+
+h4, h5, h6 {
+  letter-spacing: var(--tracking-subhead);
+  line-height: 1.40;
+  font-weight: 500;
+}
+
+/* ─── Autofill overrides ──────────────────────────────────────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: var(--text-primary);
+}
+
+/* ─── Focus Styles ────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ─── Selection ───────────────────────────────────────────────────────────── */
+::selection {
+  background-color: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* ─── Keyframe Animations ────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px var(--accent-subtle); }
+  50%       { box-shadow: 0 0 20px var(--accent-subtle), 0 0 40px var(--accent-subtle); }
+}
+
+/* ─── Animation Utility Classes ──────────────────────────────────────────── */
+.animate-fade-in    { animation: fadeIn   0.25s ease both; }
+.animate-slide-up   { animation: slideUp  0.30s ease both; }
+.animate-slide-down { animation: slideDown 0.20s ease both; }
+.animate-float      { animation: float 3s ease-in-out infinite; }
+.animate-glow-pulse { animation: glow-pulse 2s ease-in-out infinite; }
+
+/* ─── Shimmer Skeleton (adapts to both surfaces) ─────────────────────────── */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--surface-overlay) 40%,
+    var(--surface) 60%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* ─── Interaction Utilities ───────────────────────────────────────────────── */
+.hover-lift {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.interactive {
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease, transform 0.15s ease;
+}
+
+/* ─── Glass Effect ────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(211, 206, 198, 0.80);
+}
+
+.dark .glass {
+  background: rgba(15, 16, 17, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(35, 37, 42, 0.80);
+}
+
+/* ─── Nav Active Indicator ────────────────────────────────────────────────── */
+.nav-active {
+  position: relative;
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+
+/* ─── Gradient Text ───────────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, #111111 0%, #626260 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .gradient-text {
+  background: linear-gradient(135deg, #F5A623 0%, #fcd34d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Input Base (Cal: 10px 14px padding, 8px radius, warm hairline) ──────── */
+.wb-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-body);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+
+.wb-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.wb-input:focus {
+  border-color: var(--accent-focus);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+.wb-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Button Base (Cal: 10px 18px padding, 8px radius) ────────────────────── */
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.20;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease,
+              transform 0.10s ease;
+  border: none;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wb-btn:active { transform: scale(0.98); }
+.wb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.wb-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-accent);
+}
+
+.wb-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.wb-btn-secondary {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.wb-btn-secondary:hover {
+  background: var(--surface-overlay);
+  border-color: var(--border-strong);
+}

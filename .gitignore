@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+*/node_modules/
+package-lock.json.log
+
+# Build Outputs & Bundles
+dist/
+*/dist/
+build/
+*/build/
+.output/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Firebase & Deployment Cache
+.firebase/
+.turbo/
