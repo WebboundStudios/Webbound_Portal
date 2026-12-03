@@ -21,19 +21,15 @@ export function Sidebar({ isCollapsed, setIsCollapsed }) {
         isCollapsed ? 'w-16' : 'w-60'
       )}
     >
-      {/* Brand Header */}
+      {/* Admin Console Header */}
       <div>
         <div className="h-14 flex items-center px-4 border-b border-sidebar-border justify-between">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <img
-              src="/android-chrome-512x512.png"
-              alt="Webbound Logo"
-              className="w-8 h-8 rounded-xl object-contain shrink-0 shadow-xs"
-            />
+            <ShieldCheck className="w-8 h-8 rounded-xl p-1.5 text-accent bg-accent-subtle shrink-0" aria-hidden="true" />
             {!isCollapsed && (
               <div className="flex flex-col truncate">
                 <span className="text-xs font-bold text-text-primary tracking-wider leading-none">
-                  WEBBOUND
+                  ADMIN CONSOLE
                 </span>
                 <span className="text-[10px] text-accent font-mono mt-0.5 font-medium">
                   ADMIN CORE

@@ -73,7 +73,7 @@ export function InviteTeamModal({ isOpen, onClose, onInvite, isInviting }) {
 
           <div className="space-y-1">
             <label className="text-[11px] font-medium text-text-secondary">Corporate Email Address</label>
-            <Input placeholder="ananya@webbound.in" {...register('email')} />
+            <Input placeholder="name@company.com" {...register('email')} />
             {errors.email && <p className="text-[10px] text-destructive">{errors.email.message}</p>}
           </div>
 

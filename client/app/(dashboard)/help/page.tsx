@@ -11,6 +11,7 @@ import { VideoPlayerModal } from '@/features/help/components/VideoPlayerModal'
 import { Skeleton, CardSkeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { TourRetakeCard } from '@/features/help/components/TourRetakeCard'
 import { useHelpCenter } from '@/features/help/hooks/useHelpCenter'
 
 export default function HelpCenterPage() {
@@ -58,6 +59,9 @@ export default function HelpCenterPage() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
+
+      {/* Interactive Portal Tour Retake Hero Card */}
+      <TourRetakeCard />
 
       {hasNoResults ? (
         <EmptyState

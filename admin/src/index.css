@@ -616,3 +616,13 @@ input:-webkit-autofill:active {
     clip-path: polygon(-20% 0, 120% 0, 100% 120%, -20% 120%);
   }
 }
+
+/* ─── Universal Selection Highlight ───────────────────────────────────────── */
+::selection,
+*::selection,
+::-moz-selection,
+*::-moz-selection {
+  background-color: #ff5600 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}

@@ -180,6 +180,17 @@ export async function runLiveDomainPing(websiteId) {
 
 export async function getIncidents() {
   try {
+    const snapshot = await getDocs(collection(db, 'incidents'))
+    if (!snapshot.empty) {
+      const incidents = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+      localStorage.setItem('webbound_incidents_db', JSON.stringify(incidents))
+      return incidents
+    }
+  } catch (e) {
+    console.warn('Firestore getIncidents error:', e)
+  }
+
+  try {
     const stored = localStorage.getItem('webbound_incidents_db')
     if (stored) return JSON.parse(stored)
     localStorage.setItem('webbound_incidents_db', JSON.stringify(INITIAL_INCIDENTS))
@@ -198,6 +209,12 @@ export async function logIncident(incidentData) {
     updatedAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'incidents', newInc.id), newInc)
+  } catch (err) {
+    console.warn('Firestore logIncident error:', err)
+  }
+
   incidents.unshift(newInc)
   localStorage.setItem('webbound_incidents_db', JSON.stringify(incidents))
 
@@ -210,4 +227,26 @@ export async function logIncident(incidentData) {
   })
 
   return newInc
+}
+
+export async function updateIncident(incidentId, updateData) {
+  const incidents = await getIncidents()
+  const index = incidents.findIndex((i) => i.id === incidentId)
+  if (index === -1) throw new Error(`Incident ${incidentId} not found`)
+
+  const updated = {
+    ...incidents[index],
+    ...updateData,
+    updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'incidents', incidentId), updated, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateIncident error:', err)
+  }
+
+  incidents[index] = updated
+  localStorage.setItem('webbound_incidents_db', JSON.stringify(incidents))
+  return updated
 }

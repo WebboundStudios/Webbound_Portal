@@ -13,8 +13,6 @@ import {
   Loader2,
   AlertCircle,
   ArrowRight,
-  ShoppingBag,
-  Building2,
 } from 'lucide-react'
 import { loginSchema, type LoginFormData } from '../schemas/auth.schema'
 import { useAuth } from '../hooks/useAuth'
@@ -30,7 +28,6 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -41,85 +38,79 @@ export function LoginForm() {
     login(data, returnUrl)
   }
 
-  const handleQuickDemo = (email: string) => {
-    setValue('email', email)
-    setValue('password', 'Password123!')
-    if (error) clearError()
-    login({ email, password: 'Password123!', rememberMe: true }, returnUrl)
-  }
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-2.5 sm:space-y-3.5" noValidate>
       {/* Error alert */}
       {error && (
-        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-error-subtle border border-error/20 text-error text-sm animate-fade-in">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 p-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs animate-fade-in">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-red-500" />
           <div>
-            <p className="font-semibold text-xs">Authentication Failed</p>
-            <p className="text-xs opacity-80 mt-0.5">{error}</p>
+            <p className="font-semibold text-xs text-red-800">Authentication Failed</p>
+            <p className="text-red-600 text-[11px] mt-0.5">{error}</p>
           </div>
         </div>
       )}
 
-      {/* Email */}
-      <div className="space-y-1.5">
-        <label htmlFor="email" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider">
-          Email Address
+      {/* Email Address */}
+      <div className="space-y-1">
+        <label
+          htmlFor="email"
+          className="block text-[11px] sm:text-xs font-semibold text-slate-700"
+        >
+          Email address
         </label>
         <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-tertiary">
-            <Mail className="w-4 h-4" />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 z-10">
+            <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
           <input
             id="email"
             type="email"
             autoComplete="email"
             disabled={isLoading}
-            placeholder="client@company.com"
+            placeholder="you@company.com"
             {...register('email')}
             onChange={(e) => {
               register('email').onChange(e)
               if (error) clearError()
             }}
             className={cn(
-              'wb-input pl-10 pr-4',
-              errors.email && 'border-error focus:shadow-[0_0_0_3px_rgba(239,68,68,0.12)]'
+              'w-full h-9 sm:h-10 !pl-9.5 pr-3 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all',
+              errors.email && 'border-red-400 focus:border-red-500 focus:ring-red-100'
             )}
           />
         </div>
         {errors.email && (
-          <p className="text-xs text-error mt-1">{errors.email.message}</p>
+          <p className="text-[10px] sm:text-[11px] text-red-600 font-medium mt-0.5">{errors.email.message}</p>
         )}
       </div>
 
       {/* Password */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <label htmlFor="password" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider">
-            Password
-          </label>
-          <Link href={AUTH_ROUTES.FORGOT_PASSWORD} className="text-xs font-semibold text-accent hover:text-accent-hover transition-colors">
-            Forgot password?
-          </Link>
-        </div>
+      <div className="space-y-1">
+        <label
+          htmlFor="password"
+          className="block text-[11px] sm:text-xs font-semibold text-slate-700"
+        >
+          Password
+        </label>
         <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-tertiary">
-            <Lock className="w-4 h-4" />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 z-10">
+            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
           <input
             id="password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
             disabled={isLoading}
-            placeholder="••••••••••••"
+            placeholder="Enter your password"
             {...register('password')}
             onChange={(e) => {
               register('password').onChange(e)
               if (error) clearError()
             }}
             className={cn(
-              'wb-input pl-10 pr-10',
-              errors.password && 'border-error focus:shadow-[0_0_0_3px_rgba(239,68,68,0.12)]'
+              'w-full h-9 sm:h-10 !pl-9.5 !pr-9.5 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all',
+              errors.password && 'border-red-400 focus:border-red-500 focus:ring-red-100'
             )}
           />
           <button
@@ -127,115 +118,63 @@ export function LoginForm() {
             onClick={() => setShowPassword(!showPassword)}
             disabled={isLoading}
             tabIndex={-1}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-tertiary hover:text-text-secondary transition-colors cursor-pointer"
+            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer z-10"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
-            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showPassword ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
         </div>
         {errors.password && (
-          <p className="text-xs text-error mt-1">{errors.password.message}</p>
+          <p className="text-[10px] sm:text-[11px] text-red-600 font-medium mt-0.5">{errors.password.message}</p>
         )}
       </div>
 
-      {/* Remember me */}
-      <div className="flex items-center pt-1">
-        <label className="flex items-center gap-2.5 cursor-pointer select-none">
+      {/* Keep me signed in & Forgot password row */}
+      <div className="flex items-center justify-between pt-0.5">
+        <label className="flex items-center gap-1.5 cursor-pointer select-none">
           <input
             type="checkbox"
             {...register('rememberMe')}
             disabled={isLoading}
-            className="w-4 h-4 rounded bg-surface border-border text-accent focus:ring-accent/30 focus:ring-2 focus:ring-offset-0 cursor-pointer accent-accent"
+            className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 focus:ring-offset-0 cursor-pointer accent-blue-600"
           />
-          <span className="text-xs text-text-secondary">Keep me signed in for 7 days</span>
+          <span className="text-[11px] sm:text-xs text-slate-600">
+            Keep me signed in
+          </span>
         </label>
+        <Link
+          href={AUTH_ROUTES.FORGOT_PASSWORD}
+          className="text-[11px] sm:text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+        >
+          Forgot password?
+        </Link>
       </div>
 
-      {/* Submit */}
-      <div className="pt-2 space-y-3">
+      {/* Submit CTA Button */}
+      <div className="pt-1">
         <button
           type="submit"
           disabled={isLoading}
           className={cn(
-            'w-full h-11 flex items-center justify-center gap-2 rounded-xl',
-            'bg-primary hover:bg-accent-hover active:scale-[0.99]',
-            'text-primary-foreground font-semibold text-sm',
-            'transition-all duration-150',
-            'shadow-sm hover:shadow-md',
+            'w-full h-9.5 sm:h-10.5 flex items-center justify-center gap-2 rounded-xl',
+            'bg-[#06152d] hover:bg-[#0b1f3d] active:scale-[0.99]',
+            'text-white font-semibold text-xs sm:text-sm',
+            'transition-all duration-150 shadow-sm hover:shadow',
             'disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer'
           )}
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span>Signing in...</span>
             </>
           ) : (
             <>
-              <span>Sign In to Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Log in</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </>
           )}
         </button>
-
-        {/* Demo Accounts */}
-        <div className="space-y-2.5 pt-1">
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center">
-              <span className="px-3 bg-surface-raised text-[11px] font-medium text-text-tertiary">
-                Or try a demo account
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {/* E-Commerce Demo */}
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('store@webbound.in')}
-              disabled={isLoading}
-              className={cn(
-                'group flex items-center gap-3 p-3 rounded-xl',
-                'bg-surface border border-border',
-                'hover:border-success/40 hover:bg-success-subtle/30',
-                'transition-all duration-150 cursor-pointer text-left',
-                'hover:shadow-sm'
-              )}
-            >
-              <div className="w-8 h-8 rounded-lg bg-success-subtle border border-success/20 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                <ShoppingBag className="w-3.5 h-3.5 text-success" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-text-primary truncate">E-Commerce Store</p>
-                <p className="text-[10px] text-text-tertiary truncate">store@webbound.in</p>
-              </div>
-            </button>
-
-            {/* Portfolio Demo */}
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('demo@webbound.in')}
-              disabled={isLoading}
-              className={cn(
-                'group flex items-center gap-3 p-3 rounded-xl',
-                'bg-surface border border-border',
-                'hover:border-accent/40 hover:bg-accent-subtle/60',
-                'transition-all duration-150 cursor-pointer text-left',
-                'hover:shadow-sm'
-              )}
-            >
-              <div className="w-8 h-8 rounded-lg bg-accent-subtle border border-accent/20 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                <Building2 className="w-3.5 h-3.5 text-accent" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-text-primary truncate">Studio / Portfolio</p>
-                <p className="text-[10px] text-text-tertiary truncate">demo@webbound.in</p>
-              </div>
-            </button>
-          </div>
-        </div>
       </div>
     </form>
   )

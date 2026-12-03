@@ -4,20 +4,25 @@ import { updateThemeTransitionStyles } from '@/lib/themeTransition'
 const ThemeContext = createContext(null)
 
 export function ThemeProvider({ children, defaultTheme = 'dark' }) {
-  const [theme, setThemeState] = useState(defaultTheme)
-  const [resolvedTheme, setResolvedTheme] = useState('dark')
-
-  // On mount, read persisted preference
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('wb-admin-theme')
-      if (stored && ['light', 'dark', 'system'].includes(stored)) {
-        setThemeState(stored)
-      }
-    } catch {
-      // Fallback
+  const [theme, setThemeState] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('wb-admin-theme')
+        if (stored && ['light', 'dark', 'system'].includes(stored)) {
+          return stored
+        }
+      } catch (e) {}
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
     }
-  }, [])
+    return defaultTheme
+  })
+
+  const [resolvedTheme, setResolvedTheme] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+    }
+    return defaultTheme === 'dark' ? 'dark' : 'light'
+  })
 
   // Whenever theme changes, apply class to <html>
   useEffect(() => {
@@ -51,8 +56,8 @@ export function ThemeProvider({ children, defaultTheme = 'dark' }) {
       setThemeState(next)
       try {
         localStorage.setItem('wb-admin-theme', next)
-      } catch {
-        // Fallback
+      } catch (e) {
+        console.warn('Unable to persist theme to localStorage', e)
       }
     }
 

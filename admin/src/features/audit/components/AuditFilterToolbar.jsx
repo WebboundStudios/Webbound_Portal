@@ -38,10 +38,10 @@ export function AuditFilterToolbar({
 
   const adminActors = [
     { value: 'all', label: 'All Admin Actors' },
-    { value: 'admin@webbound.in', label: 'Simerdeep Singh (Super Admin)' },
-    { value: 'support@webbound.in', label: 'Rajesh Sharma (Support)' },
-    { value: 'content@webbound.in', label: 'Neha Verma (Content)' },
-    { value: 'billing@webbound.in', label: 'Kavita Menon (Billing)' },
+    { value: 'admin@example.com', label: 'Simerdeep Singh (Super Admin)' },
+    { value: 'support@example.com', label: 'Rajesh Sharma (Support)' },
+    { value: 'content@example.com', label: 'Neha Verma (Content)' },
+    { value: 'billing@example.com', label: 'Kavita Menon (Billing)' },
   ]
 
   const limitOptions = [

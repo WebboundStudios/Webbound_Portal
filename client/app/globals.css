@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "driver.js/dist/driver.css";
+@import "../styles/tour.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -50,20 +52,20 @@
   --popover:            #ffffff;
   --popover-foreground: #111111;
 
-  /* ── System Primary & Accent (Fin Orange #ff5600) ────────────────────────── */
-  --primary:            #ff5600;   /* Fin Orange primary — CTAs, active pills, highlights */
+  /* ── System Primary & Accent (Muted Pine #1e3a2f) ────────────────────────── */
+  --primary:            #1e3a2f;   /* Muted Pine primary — CTAs, active pills, highlights */
   --primary-foreground: #ffffff;   /* on-primary */
-  --accent:             #ff5600;   /* Fin Orange accent */
-  --accent-hover:       #e04c00;   /* Fin Orange hover */
-  --accent-focus:       #cc4500;   /* Fin Orange focused input & button border */
-  --accent-subtle:      rgba(255, 86, 0, 0.12);
+  --accent:             #1e3a2f;   /* Muted Pine accent */
+  --accent-hover:       #284e40;   /* Muted Pine hover */
+  --accent-focus:       #162c24;   /* Muted Pine focused input & button border */
+  --accent-subtle:      rgba(30, 58, 47, 0.08);
   --accent-foreground:  #ffffff;
 
-  /* ── Feature Highlight / Fin Orange & Brand Blue (Cal.com / calcDesign.md) ─ */
-  --fin-orange:         #ff5600;   /* Cal: fin-orange AI accent */
-  --highlight:          #ff5600;   /* Fin orange badge & highlight */
-  --highlight-subtle:   rgba(255, 86, 0, 0.12);
-  --brand-blue:         #0007cb;   /* Cal: brand-blue saturated accent */
+  /* ── Feature Highlight / Muted Pine & Brand Accent ──────────────────────── */
+  --fin-orange:         #1e3a2f;   /* Brand accent */
+  --highlight:          #1e3a2f;   /* Brand badge & highlight */
+  --highlight-subtle:   rgba(30, 58, 47, 0.08);
+  --brand-blue:         #1e3a2f;   /* Brand deep accent */
 
   /* ── Secondary & Muted ──────────────────────────────────────────────────── */
   --secondary:          #ebe7e1;   /* Cal: surface-2 */
@@ -76,19 +78,19 @@
   --border-subtle:      #ebe7e1;   /* Cal: hairline-soft */
   --border-strong:      #bab5ae;   /* Cal: high-contrast hairline */
   --input:              #d3cec6;
-  --ring:               #ff5600;   /* Fin Orange focus ring */
+  --ring:               #1e3a2f;   /* Muted Pine focus ring */
 
-  /* ── Semantic Status (Cal.com) ──────────────────────────────────────────── */
+  /* ── Semantic Status (Calibrated High-Trust) ────────────────────────────── */
   --destructive:        #c41c1c;   /* Cal: semantic-error */
   --destructive-foreground: #ffffff;
-  --success:            #0bdf50;   /* Cal: semantic-success — vibrant green */
-  --success-subtle:     rgba(11, 223, 80, 0.12);
-  --warning:            #ff5600;   /* Cal: fin-orange / report-orange */
-  --warning-subtle:     rgba(255, 86, 0, 0.12);
+  --success:            #059669;   /* Semantic-success — Muted Emerald (WCAG AAA) */
+  --success-subtle:     rgba(5, 150, 105, 0.12);
+  --warning:            #d97706;   /* Warm Ochre / Amber */
+  --warning-subtle:     rgba(217, 119, 6, 0.12);
   --error:              #c41c1c;   /* Cal: semantic-error */
   --error-subtle:       rgba(196, 28, 28, 0.09);
-  --info:               #03b2cb;   /* Cal: report-cyan */
-  --info-subtle:        rgba(3, 178, 203, 0.10);
+  --info:               #0284c7;   /* Muted Cerulean Slate */
+  --info-subtle:        rgba(2, 132, 199, 0.10);
 
   /* ── Text Typography (Cal.com: Charcoal Type System) ────────────────────── */
   --text-primary:       #111111;   /* Cal: ink — charcoal headlines & body */
@@ -124,23 +126,23 @@
   --shadow-md:          0 4px 8px rgba(17, 17, 17, 0.05), 0 2px 4px rgba(17, 17, 17, 0.03);
   --shadow-lg:          0 8px 16px rgba(17, 17, 17, 0.06), 0 4px 6px rgba(17, 17, 17, 0.03);
   --shadow-xl:          0 16px 24px rgba(17, 17, 17, 0.08), 0 8px 10px rgba(17, 17, 17, 0.03);
-  --shadow-accent:      0 4px 16px rgba(255, 86, 0, 0.28);
+  --shadow-accent:      0 4px 16px rgba(30, 58, 47, 0.20);
 
   /* ── Sidebar (Cal.com: White card surface on cream canvas) ───────────────── */
   --sidebar:            #ffffff;
   --sidebar-foreground: #111111;
-  --sidebar-primary:    #ff5600;
+  --sidebar-primary:    #1e3a2f;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent:     rgba(255, 86, 0, 0.08);
-  --sidebar-accent-foreground: #ff5600;
+  --sidebar-accent:     rgba(30, 58, 47, 0.06);
+  --sidebar-accent-foreground: #1e3a2f;
   --sidebar-border:     #d3cec6;
-  --sidebar-ring:       #ff5600;
+  --sidebar-ring:       #1e3a2f;
 
-  /* ── Metric Card Tints (Cal.com Report Palette) ─────────────────────────── */
-  --tint-indigo:        rgba(101, 181, 255, 0.12); /* Cal: report-blue #65b5ff */
-  --tint-emerald:       rgba(11, 223, 80, 0.12);   /* Cal: report-green #0bdf50 */
-  --tint-amber:         rgba(255, 86, 0, 0.11);    /* Cal: fin-orange #ff5600 */
-  --tint-sky:           rgba(3, 178, 203, 0.11);   /* Cal: report-cyan #03b2cb */
+  /* ── Metric Card Tints (Calibrated Palette) ──────────────────────────────── */
+  --tint-indigo:        rgba(2, 132, 199, 0.10);  /* Soft slate blue */
+  --tint-emerald:       rgba(5, 150, 105, 0.10);  /* Muted pine emerald #059669 */
+  --tint-amber:         rgba(217, 119, 6, 0.10);  /* Warm amber #d97706 */
+  --tint-sky:           rgba(2, 132, 199, 0.10);  /* Cerulean slate */
 }
 
 /* ─── DARK MODE (Linear Canvas + #F5A623 Golden Amber Accent) ─────────────── */
@@ -159,18 +161,18 @@
   --popover:            #141516;
   --popover-foreground: #f7f8f8;
 
-  /* ── System Primary & Accent (#F5A623 Golden Amber) ─────────────────────── */
-  --primary:            #F5A623;   /* Signature Golden Amber primary */
-  --primary-foreground: #010102;   /* High-contrast crisp dark text on amber buttons */
-  --accent:             #F5A623;   /* Golden Amber accent */
-  --accent-hover:       #fdb849;   /* Lighter amber hover */
-  --accent-focus:       #d98a13;   /* Focused amber */
-  --accent-subtle:      rgba(245, 166, 35, 0.14);
+  /* ── System Primary & Accent (Muted Pine / Sage #34d399) ─────────────────── */
+  --primary:            #34d399;   /* Signature Muted Pine / Sage primary */
+  --primary-foreground: #010102;   /* High-contrast crisp dark text on sage buttons */
+  --accent:             #34d399;   /* Muted Pine / Sage accent */
+  --accent-hover:       #6ee7b7;   /* Lighter sage hover */
+  --accent-focus:       #10b981;   /* Focused emerald */
+  --accent-subtle:      rgba(52, 211, 153, 0.14);
   --accent-foreground:  #010102;
 
   /* ── Feature Highlight / Badge Accent ───────────────────────────────────── */
-  --highlight:          #F5A623;
-  --highlight-subtle:   rgba(245, 166, 35, 0.14);
+  --highlight:          #34d399;
+  --highlight-subtle:   rgba(52, 211, 153, 0.14);
 
   /* ── Secondary & Muted ──────────────────────────────────────────────────── */
   --secondary:          #18191a;   /* Linear: surface-3 */
@@ -183,19 +185,19 @@
   --border-subtle:      #1a1b1e;
   --border-strong:      #34343a;   /* Linear: hairline-strong */
   --input:              #23252a;
-  --ring:               #F5A623;
+  --ring:               #34d399;
 
   /* ── Semantic Status (Linear) ───────────────────────────────────────────── */
   --destructive:        #ef4444;
   --destructive-foreground: #ffffff;
-  --success:            #27a644;   /* Linear: semantic-success */
-  --success-subtle:     rgba(39, 166, 68, 0.14);
-  --warning:            #F5A623;
-  --warning-subtle:     rgba(245, 166, 35, 0.14);
+  --success:            #10b981;   /* Linear: semantic-success Muted Pine */
+  --success-subtle:     rgba(16, 185, 129, 0.14);
+  --warning:            #fbbf24;   /* Warm Marigold */
+  --warning-subtle:     rgba(251, 191, 36, 0.14);
   --error:              #ef4444;
   --error-subtle:       rgba(239, 68, 68, 0.12);
-  --info:               #60a5fa;
-  --info-subtle:        rgba(96, 165, 250, 0.12);
+  --info:               #38bdf8;
+  --info-subtle:        rgba(56, 189, 248, 0.12);
 
   /* ── Text Typography (Linear: Light Gray Type System) ───────────────────── */
   --text-primary:       #f7f8f8;   /* Linear: ink */
@@ -211,17 +213,17 @@
   --shadow-md:          0 4px 8px rgba(0, 0, 0, 0.60), 0 2px 4px rgba(0, 0, 0, 0.40);
   --shadow-lg:          0 8px 16px rgba(0, 0, 0, 0.70), 0 4px 6px rgba(0, 0, 0, 0.40);
   --shadow-xl:          0 16px 24px rgba(0, 0, 0, 0.80), 0 8px 10px rgba(0, 0, 0, 0.40);
-  --shadow-accent:      0 4px 20px rgba(245, 166, 35, 0.28);
+  --shadow-accent:      0 4px 20px rgba(52, 211, 153, 0.24);
 
   /* ── Sidebar (Linear: Canvas #010102 Level) ─────────────────────────────── */
   --sidebar:            #010102;
   --sidebar-foreground: #f7f8f8;
-  --sidebar-primary:    #F5A623;
+  --sidebar-primary:    #34d399;
   --sidebar-primary-foreground: #010102;
-  --sidebar-accent:     rgba(245, 166, 35, 0.12);
-  --sidebar-accent-foreground: #F5A623;
+  --sidebar-accent:     rgba(52, 211, 153, 0.12);
+  --sidebar-accent-foreground: #34d399;
   --sidebar-border:     #23252a;
-  --sidebar-ring:       #F5A623;
+  --sidebar-ring:       #34d399;
 
   /* ── Metric Card Tints (Linear: Subtle on near-black) ───────────────────── */
   --tint-indigo:        rgba(245, 166, 35, 0.12);
@@ -294,6 +296,20 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+::selection,
+*::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  -webkit-text-fill-color: var(--primary-foreground);
+}
+
+::-moz-selection,
+*::-moz-selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  -webkit-text-fill-color: var(--primary-foreground);
 }
 
 html {
@@ -574,4 +590,14 @@ input:-webkit-autofill:active {
 .wb-btn-secondary:hover {
   background: var(--surface-overlay);
   border-color: var(--border-strong);
+}
+
+/* ─── Universal Selection Highlight ───────────────────────────────────────── */
+::selection,
+*::selection,
+::-moz-selection,
+*::-moz-selection {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  -webkit-text-fill-color: var(--primary-foreground) !important;
 }

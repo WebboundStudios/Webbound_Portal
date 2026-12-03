@@ -1,6 +1,5 @@
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowLeft, HelpCircle, LifeBuoy } from 'lucide-react'
 import { APP_ROUTES } from '@/constants/routes'
 
@@ -11,13 +10,7 @@ export default function DashboardNotFound() {
       <div className="relative">
         <div className="absolute inset-0 bg-accent/20 rounded-2xl blur-xl" />
         <div className="relative w-16 h-16 rounded-2xl bg-surface border border-border flex items-center justify-center overflow-hidden p-2.5 shadow-md">
-          <Image
-            src="/android-chrome-512x512.png"
-            alt="Webbound Logo"
-            width={48}
-            height={48}
-            className="w-full h-full object-cover"
-          />
+          <HelpCircle className="w-8 h-8 text-accent" aria-hidden="true" />
         </div>
       </div>
 
@@ -54,7 +47,7 @@ export default function DashboardNotFound() {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-overlay border border-border text-text-secondary hover:text-text-primary text-xs font-medium transition-colors min-h-[40px]"
         >
           <LifeBuoy className="w-3.5 h-3.5 text-text-tertiary" />
-          <span>Ask Webbound Team</span>
+          <span>Contact Support</span>
         </Link>
       </div>
     </div>

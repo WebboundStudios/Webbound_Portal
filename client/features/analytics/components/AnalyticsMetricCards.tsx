@@ -95,7 +95,7 @@ export function AnalyticsMetricCards({ summary }: AnalyticsMetricCardsProps) {
             </div>
 
             <div className="space-y-1">
-              <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
+              <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary" suppressHydrationWarning>
                 {card.value}
               </p>
 

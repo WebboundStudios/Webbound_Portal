@@ -11,13 +11,9 @@ export function AuthLayout({ children, title, subtitle }) {
       {/* Header */}
       <header className="px-6 py-6 flex items-center justify-between z-10">
         <div className="flex items-center gap-2.5">
-          <img
-            src="/android-chrome-512x512.png"
-            alt="Webbound Logo"
-            className="w-8 h-8 rounded-xl object-contain shadow-xs"
-          />
+          <ShieldCheck className="w-8 h-8 rounded-xl p-1.5 text-accent bg-accent-subtle" aria-hidden="true" />
           <div>
-            <span className="text-sm font-bold tracking-tight text-text-primary">WEBBOUND</span>
+            <span className="text-sm font-bold tracking-tight text-text-primary">Admin Console</span>
             <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 ml-2 bg-surface-overlay border border-border rounded text-text-secondary">
               Admin Core
             </span>
@@ -48,7 +44,7 @@ export function AuthLayout({ children, title, subtitle }) {
 
       {/* Footer */}
       <footer className="px-6 py-4 text-center text-[11px] text-text-tertiary z-10 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-border">
-        <span>© {new Date().getFullYear()} Webbound Management Portal. Agency Operations Console.</span>
+        <span>© {new Date().getFullYear()} Admin Console. Operations workspace.</span>
         <span className="font-mono text-[10px] text-text-tertiary">v2.4.0 (Admin Core)</span>
       </footer>
     </div>

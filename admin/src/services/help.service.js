@@ -62,7 +62,7 @@ const INITIAL_ARTICLES = [
     categoryId: 'cat-sanity-cms',
     categoryName: 'Sanity Studio CMS',
     excerpt: 'Step-by-step tutorial on adding new portfolio items, uploading high-resolution imagery, and publishing live.',
-    content: `## Overview\nYour Webbound website is powered by a real-time headless Sanity Studio. All changes published in the studio appear on your live domain within seconds via Edge caching.\n\n### Step 1: Open Your Sanity Studio\n1. Click the **CMS Studio** button in your client dashboard top navigation.\n2. Sign in with your Google or GitHub credentials.\n\n### Step 2: Create a New Project\n- Navigate to the **Projects** document list in the left sidebar.\n- Click the **+ Create** button in the top right.\n- Enter the project title, location, completion year, and client name.\n\n### Step 3: Add Media Gallery\n- Drag and drop your JPG or WebP images into the gallery array.\n- Use the hotspot crop tool to center the focal point for mobile viewports.\n\n### Step 4: Publish\nClick the green **Publish** button at the bottom of the studio screen.`,
+    content: `## Overview\nYour website is powered by a real-time headless Sanity Studio. All changes published in the studio appear on your live domain within seconds via edge caching.\n\n### Step 1: Open Your Sanity Studio\n1. Click the **CMS Studio** button in your client dashboard top navigation.\n2. Sign in with your Google or GitHub credentials.\n\n### Step 2: Create a New Project\n- Navigate to the **Projects** document list in the left sidebar.\n- Click the **+ Create** button in the top right.\n- Enter the project title, location, completion year, and client name.\n\n### Step 3: Add Media Gallery\n- Drag and drop your JPG or WebP images into the gallery array.\n- Use the hotspot crop tool to center the focal point for mobile viewports.\n\n### Step 4: Publish\nClick the green **Publish** button at the bottom of the studio screen.`,
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     videoDuration: '4:20',
     tags: ['Sanity', 'CMS', 'Portfolio', 'Images'],
@@ -81,7 +81,7 @@ const INITIAL_ARTICLES = [
     categoryId: 'cat-ecommerce',
     categoryName: 'E-Commerce Operations',
     excerpt: 'Complete guide to restocking product inventories, managing color/size variants, and marking orders shipped.',
-    content: `## Managing Your Store Inventory\n\n### Stock Threshold Alerts\nWhen a product drops below 5 units, Webbound automatically sends an alert to your WhatsApp and email.\n\n### Updating Stock Quantities\n1. Go to **Products & Stock** in your portal.\n2. Click the quick-edit pencil on the item.\n3. Adjust the available quantity and click **Save**.\n\n### Processing Customer Orders\nWhen an order arrives, review the customer shipping address and payment verification ID before generating shipping airway bills.`,
+    content: `## Managing Your Store Inventory\n\n### Stock Threshold Alerts\nWhen a product drops below 5 units, the system automatically sends an alert to your WhatsApp and email.\n\n### Updating Stock Quantities\n1. Go to **Products & Stock** in your portal.\n2. Click the quick-edit pencil on the item.\n3. Adjust the available quantity and click **Save**.\n\n### Processing Customer Orders\nWhen an order arrives, review the customer shipping address and payment verification ID before generating shipping airway bills.`,
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     videoDuration: '6:15',
     tags: ['E-Commerce', 'Orders', 'Stock', 'Payments'],
@@ -154,6 +154,17 @@ const INITIAL_ARTICLES = [
 
 export async function getCategories() {
   try {
+    const snapshot = await getDocs(collection(db, 'help_categories'))
+    if (!snapshot.empty) {
+      const categories = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+      localStorage.setItem('webbound_help_categories_db', JSON.stringify(categories))
+      return categories
+    }
+  } catch (e) {
+    console.warn('Firestore getCategories error:', e)
+  }
+
+  try {
     const stored = localStorage.getItem('webbound_help_categories_db')
     if (stored) return JSON.parse(stored)
     localStorage.setItem('webbound_help_categories_db', JSON.stringify(INITIAL_CATEGORIES))
@@ -170,6 +181,13 @@ export async function createCategory(categoryData) {
     id: `cat-${Date.now()}`,
     sortOrder: categories.length + 1,
   }
+
+  try {
+    await setDoc(doc(db, 'help_categories', newCat.id), newCat)
+  } catch (err) {
+    console.warn('Firestore createCategory error:', err)
+  }
+
   categories.push(newCat)
   localStorage.setItem('webbound_help_categories_db', JSON.stringify(categories))
 
@@ -188,27 +206,39 @@ export async function getArticles({ search = '', categoryId = 'all', status = 'a
   let articles = []
 
   try {
-    const stored = localStorage.getItem('webbound_help_articles_db')
-    if (stored) {
-      articles = JSON.parse(stored)
-    } else {
-      articles = INITIAL_ARTICLES
+    const snapshot = await getDocs(collection(db, 'help_articles'))
+    if (!snapshot.empty) {
+      articles = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
       localStorage.setItem('webbound_help_articles_db', JSON.stringify(articles))
+    } else {
+      const stored = localStorage.getItem('webbound_help_articles_db')
+      articles = stored ? JSON.parse(stored) : INITIAL_ARTICLES
+      // Sync to Firestore
+      for (const a of articles) {
+        try {
+          await setDoc(doc(db, 'help_articles', a.id), a, { merge: true })
+        } catch (e) {}
+      }
     }
   } catch {
-    articles = INITIAL_ARTICLES
+    try {
+      const stored = localStorage.getItem('webbound_help_articles_db')
+      articles = stored ? JSON.parse(stored) : INITIAL_ARTICLES
+    } catch {
+      articles = INITIAL_ARTICLES
+    }
   }
 
   return articles.filter((art) => {
     const matchesSearch =
       !search ||
-      art.title.toLowerCase().includes(search.toLowerCase()) ||
-      art.excerpt.toLowerCase().includes(search.toLowerCase()) ||
-      art.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()))
+      art.title?.toLowerCase().includes(search.toLowerCase()) ||
+      art.excerpt?.toLowerCase().includes(search.toLowerCase()) ||
+      art.tags?.some((t) => t.toLowerCase().includes(search.toLowerCase()))
 
     const matchesCategory = categoryId === 'all' || art.categoryId === categoryId
     const matchesStatus = status === 'all' || art.status === status
-    const matchesTag = tag === 'all' || art.tags.includes(tag)
+    const matchesTag = tag === 'all' || art.tags?.includes(tag)
 
     return matchesSearch && matchesCategory && matchesStatus && matchesTag
   })
@@ -234,6 +264,12 @@ export async function createArticle(articleData) {
     helpfulVotes: 0,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'help_articles', newArticle.id), newArticle)
+  } catch (err) {
+    console.warn('Firestore createArticle error:', err)
   }
 
   articles.unshift(newArticle)
@@ -266,6 +302,12 @@ export async function updateArticle(articleId, updateData) {
     updatedAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'help_articles', articleId), updatedArticle, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateArticle error:', err)
+  }
+
   articles[index] = updatedArticle
   localStorage.setItem('webbound_help_articles_db', JSON.stringify(articles))
 
@@ -284,6 +326,13 @@ export async function deleteArticle(articleId) {
   const articles = await getArticles()
   const article = articles.find((a) => a.id === articleId)
   const filtered = articles.filter((a) => a.id !== articleId)
+
+  try {
+    await deleteDoc(doc(db, 'help_articles', articleId))
+  } catch (err) {
+    console.warn('Firestore deleteArticle error:', err)
+  }
+
   localStorage.setItem('webbound_help_articles_db', JSON.stringify(filtered))
 
   await logAdminAction({

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getLeads,
@@ -10,6 +10,7 @@ import {
   exportLeadsToCsv,
   DEFAULT_LEADS,
 } from '../services/leads.service'
+import { subscribeToCollection, where } from '@/lib/firebase/firestore'
 import type {
   LeadItem,
   LeadStatus,
@@ -31,9 +32,29 @@ export function useLeads() {
 
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
 
+  // Live onSnapshot real-time listener: new leads pop up in real time without refreshing
+  useEffect(() => {
+    if (!user?.organizationId) return
+
+    const unsubscribe = subscribeToCollection<LeadItem>(
+      'leads',
+      [where('organizationId', '==', user.organizationId)],
+      (liveLeads) => {
+        if (liveLeads) {
+          queryClient.setQueryData(['leads', user.organizationId], liveLeads)
+        }
+      }
+    )
+
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe()
+    }
+  }, [user?.organizationId, queryClient])
+
   const leadsQuery = useQuery<LeadItem[]>({
     queryKey: ['leads', user?.organizationId || 'default'],
     queryFn: () => getLeads(user?.organizationId),
+    initialData: DEFAULT_LEADS,
     staleTime: 30 * 1000,
   })
 

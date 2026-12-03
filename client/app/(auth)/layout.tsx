@@ -1,139 +1,185 @@
 import React from 'react'
-import Image from 'next/image'
+import localFont from 'next/font/local'
+import {
+  Monitor,
+  Bug,
+  BarChart3,
+  MessageSquare,
+} from 'lucide-react'
+
+// Self-hosted to avoid Next.js 16.3 Turbopack #99114 when Google Fonts returns /l/font?kit= URLs
+const caveat = localFont({
+  src: './fonts/caveat-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+})
 
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const features = [
+    {
+      icon: Monitor,
+      title: 'Manage Your Website',
+      description: 'View content, updates & more',
+    },
+    {
+      icon: Bug,
+      title: 'Raise Issues',
+      description: 'Report any bugs or changes',
+    },
+    {
+      icon: BarChart3,
+      title: 'Track Progress',
+      description: "See what's in progress",
+    },
+    {
+      icon: MessageSquare,
+      title: 'Direct Communication',
+      description: 'Stay in touch with our team',
+    },
+  ]
+
   return (
-    <div className="min-h-screen w-full flex bg-background">
-      {/* ── Left Panel — Brand / Value Prop ─────────────────────── */}
-      <div className="hidden lg:flex lg:w-[52%] xl:w-[55%] relative overflow-hidden flex-col">
-        {/* Background gradient — deep dark amber / black */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#241705] via-[#120c02] to-[#010102]" />
+    <div className="fixed inset-0 w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#f8fafc] text-slate-900 flex flex-col justify-between selection:bg-blue-600 selection:text-white z-0">
+      {/* ── Background Subtle Ambient Curves (Contained to prevent any horizontal/vertical scroll) ─── */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-gradient-to-bl from-blue-100/60 via-blue-50/20 to-transparent rounded-full blur-3xl -mr-32 -mt-32" />
+        <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-gradient-to-tr from-sky-100/50 via-blue-50/20 to-transparent rounded-full blur-3xl -ml-28 -mb-28" />
 
-        {/* Mesh grid overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(245,166,35,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(245,166,35,0.04)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        {/* Decorative concentric atmospheric wave in top right */}
+        <svg
+          className="absolute top-0 right-0 w-[600px] h-[600px] opacity-35 -mr-20 -mt-20"
+          viewBox="0 0 600 600"
+          fill="none"
+        >
+          <circle cx="500" cy="100" r="180" stroke="#93c5fd" strokeWidth="1" strokeDasharray="4 4" />
+          <circle cx="500" cy="100" r="280" stroke="#bfdbfe" strokeWidth="1" />
+          <circle cx="500" cy="100" r="380" stroke="#dbeafe" strokeWidth="1" strokeDasharray="6 6" />
+          <circle cx="500" cy="100" r="480" stroke="#eff6ff" strokeWidth="1.2" />
+        </svg>
+      </div>
 
-        {/* Ambient orbs */}
-        <div className="absolute top-[-15%] right-[-10%] w-[500px] h-[500px] bg-[#F5A623]/15 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[350px] h-[400px] bg-amber-600/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute top-[40%] left-[30%] w-[200px] h-[200px] bg-amber-400/10 rounded-full blur-[80px] pointer-events-none" />
+      {/* ── Top Global Navigation Bar ───────────────────────────────── */}
+      <header className="w-full px-4 sm:px-8 lg:px-16 xl:px-20 pt-3 sm:pt-5 pb-1 flex items-center justify-between z-30 shrink-0">
+        <span className="text-xs sm:text-sm font-semibold tracking-tight text-slate-600">
+          Client Portal
+        </span>
+      </header>
 
-        {/* Content */}
-        <div className="relative z-10 flex flex-col h-full p-10 xl:p-14">
-          {/* Brand mark */}
-          <div className="flex items-center gap-3">
-            <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(245,166,35,0.30)] border border-amber-500/30 shrink-0">
-              <Image
-                src="/android-chrome-512x512.png"
-                alt="Webbound Logo"
-                width={36}
-                height={36}
-                className="w-full h-full object-cover"
-                priority
-              />
+      {/* ── Main Content Grid (Left Hero & Visual / Right Card) ─────── */}
+      <main className="w-full flex-1 flex flex-col lg:grid lg:grid-cols-12 min-h-0 relative z-10 px-0 pb-0 pt-0 gap-4 lg:gap-10 items-center justify-center overflow-hidden">
+        {/* Left Column: Value Proposition, 2x2 Features & Corner Tablet Mockup (Desktop Only) */}
+        <div className="hidden lg:flex lg:col-span-7 h-full flex-col justify-end gap-2 lg:gap-3 relative min-h-0 pb-0">
+          {/* Top text and features with comfortable left padding */}
+          <div className="space-y-3 sm:space-y-4 px-8 sm:px-12 lg:px-16 xl:px-20 mb-1">
+            {/* Main Headline & Subtitle */}
+            <div className="space-y-1.5">
+              <h1 className="text-2xl sm:text-3xl lg:text-[36px] xl:text-[40px] font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+                Manage your website,<br />
+                <span className="text-blue-600">all in one place.</span>
+              </h1>
+
+              <p className="text-xs sm:text-[13px] text-slate-500 max-w-lg leading-relaxed">
+                Access your website, track updates, raise issues, and stay connected with your service team — anytime, anywhere.
+              </p>
             </div>
-            <span className="font-bold text-lg tracking-tight text-white">Webbound</span>
+
+            {/* 2x2 Feature Highlights Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 max-w-lg pt-1">
+              {features.map((item, idx) => {
+                const Icon = item.icon
+                return (
+                  <div key={idx} className="flex items-center gap-3">
+                    <div className="w-8.5 h-8.5 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0 shadow-2xs">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-800 leading-snug">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
           </div>
 
-          {/* Main headline */}
-          <div className="mt-auto mb-auto pt-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-xs font-semibold text-accent/90 mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-              Client Management Portal
+          {/* Bottom Desk Setup & Tablet pinned directly to the bottom-left corner */}
+          <div className="relative w-full select-none -mt-1 lg:-mt-2">
+            {/* Handwritten Note with Curved Arrow pointing into the tablet */}
+            <div className="absolute right-6 sm:right-16 lg:right-48 xl:right-36 top-0 z-20 select-none -rotate-2">
+              <span
+                className="text-lg sm:text-xl font-bold leading-none text-blue-600 tracking-wide block text-right"
+                style={{ fontFamily: caveat.style.fontFamily }}
+              >
+                Your website,<br />
+                <span className="inline-block translate-x-1">your control.</span>
+              </span>
+              <svg
+                className="w-10 h-8 text-blue-500 ml-auto mr-2 mt-1"
+                viewBox="0 0 50 40"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M 38 2 C 36 14, 26 24, 12 28" />
+                <path d="M 21 21 L 12 28 L 17 35" />
+              </svg>
             </div>
 
-            <h1 className="text-4xl xl:text-5xl font-bold text-white leading-[1.1] tracking-tight mb-4">
-              Your website,
-              <br />
-              <span className="gradient-text">fully in your hands.</span>
-            </h1>
-
-            <p className="text-base text-white/60 leading-relaxed max-w-md">
-              Monitor analytics, manage content, track leads, and communicate with your Webbound team — all in one beautifully designed portal.
-            </p>
-
-            {/* Feature chips */}
-            <div className="flex flex-wrap gap-2 mt-8">
-              {[
-                '✦ Real-time Analytics',
-                '✦ Content CMS',
-                '✦ Lead Tracking',
-                '✦ E-Commerce Tools',
-                '✦ 24/7 Support',
-              ].map((feature) => (
-                <span
-                  key={feature}
-                  className="px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-white/70 hover:bg-white/8 hover:border-white/20 transition-colors"
-                >
-                  {feature}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Testimonial */}
-          <div className="mt-auto p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <p className="text-sm text-white/70 leading-relaxed mb-4 italic">
-              &ldquo;The Webbound portal has completely transformed how we manage our online presence. Everything we need is just a click away.&rdquo;
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white text-xs font-bold">
-                A
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-white">Arjun Mehta</p>
-                <p className="text-[11px] text-white/50">Founder, Aura Architecture Studio</p>
-              </div>
-              <div className="ml-auto flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <svg key={i} className="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
+            <div className="relative w-[110%] max-w-[660px] xl:max-w-[760px] 2xl:max-w-[840px] -mb-1 rounded-[2rem] border border-slate-200 bg-white p-3 shadow-xl">
+              <div className="flex min-h-[260px] overflow-hidden rounded-[1.4rem] bg-slate-50">
+                <div className="hidden sm:flex w-32 shrink-0 flex-col gap-4 bg-slate-900 p-5">
+                  <div className="h-2 w-14 rounded-full bg-slate-500" />
+                  <div className="h-7 rounded-lg bg-blue-600" />
+                  <div className="h-2 w-16 rounded-full bg-slate-700" />
+                  <div className="h-2 w-12 rounded-full bg-slate-700" />
+                  <div className="h-2 w-14 rounded-full bg-slate-700" />
+                </div>
+                <div className="flex-1 space-y-5 p-5 sm:p-7">
+                  <div className="space-y-2">
+                    <div className="h-4 w-36 rounded-full bg-slate-300" />
+                    <div className="h-2 w-52 max-w-full rounded-full bg-slate-200" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="h-20 rounded-xl border border-slate-200 bg-white p-3">
+                      <div className="h-2 w-12 rounded-full bg-slate-200" />
+                      <div className="mt-4 h-3 w-16 rounded-full bg-blue-200" />
+                    </div>
+                    <div className="h-20 rounded-xl border border-slate-200 bg-white p-3">
+                      <div className="h-2 w-12 rounded-full bg-slate-200" />
+                      <div className="mt-4 h-3 w-10 rounded-full bg-emerald-200" />
+                    </div>
+                    <div className="h-20 rounded-xl border border-slate-200 bg-white p-3">
+                      <div className="h-2 w-12 rounded-full bg-slate-200" />
+                      <div className="mt-4 h-3 w-12 rounded-full bg-violet-200" />
+                    </div>
+                  </div>
+                  <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="h-2 w-28 rounded-full bg-slate-200" />
+                    <div className="h-8 rounded-lg bg-slate-50" />
+                    <div className="h-8 rounded-lg bg-slate-50" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* ── Right Panel — Auth Form ──────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-h-screen bg-background">
-        {/* Top bar */}
-        <header className="flex items-center justify-between p-6 sm:p-8">
-          {/* Mobile logo (hidden on large screens where left panel shows) */}
-          <div className="lg:hidden flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center text-white font-bold text-sm">
-              W
-            </div>
-            <span className="font-bold text-sm text-text-primary">Webbound</span>
-          </div>
-          <div className="hidden lg:block" />
-
-          <a
-            href="https://webbound.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-text-tertiary hover:text-text-primary transition-colors"
-          >
-            webbound.in →
-          </a>
-        </header>
-
-        {/* Form content */}
-        <main className="flex-1 flex items-center justify-center px-4 sm:px-8 py-4">
+        {/* Right Column: Floating Elevated Auth Card */}
+        <div className="w-full lg:col-span-5 h-full flex flex-col items-center justify-center min-h-0 py-2 sm:py-4 px-3 sm:px-6 lg:pr-14 xl:pr-20">
           {children}
-        </main>
-
-        {/* Footer */}
-        <footer className="p-6 sm:p-8 text-center">
-          <p className="text-[11px] text-text-tertiary">
-            © {new Date().getFullYear()} Webbound Technologies · End-to-end encrypted session
-          </p>
-        </footer>
-      </div>
+        </div>
+      </main>
     </div>
   )
 }

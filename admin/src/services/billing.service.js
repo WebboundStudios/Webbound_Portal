@@ -10,148 +10,141 @@ import {
 } from 'firebase/firestore'
 import { logAdminAction } from './audit.service'
 
-const INITIAL_INVOICES = [
+export const INITIAL_INVOICES = [
   {
-    id: 'inv-2026-089',
-    invoiceNumber: 'INV-2026-089',
-    orgId: 'org-store-002',
-    orgName: 'Aura Living Luxury Store',
-    clientEmail: 'support@auraliving.store',
-    clientContact: 'Rhea Kapoor',
-    issueDate: '2026-08-15',
-    dueDate: '2026-08-30',
-    status: 'paid',
-    lineItems: [
-      { description: 'Enterprise Monthly Retainer & Managed Cloud VPS', quantity: 1, unitPrice: 5999 },
-      { description: 'Custom Shopify-to-Sanity Catalog Sync Pipeline', quantity: 1, unitPrice: 59000 },
-    ],
-    subtotal: 64999,
-    taxRatePercent: 18,
-    taxAmount: 11699.82,
-    discountAmount: 0,
-    totalAmount: 76698.82,
-    paidAt: '2026-08-29T17:00:00.000Z',
-    paymentDetails: {
-      method: 'bank_transfer',
-      referenceId: 'UTR#HDFC00998124',
-      recordedBy: 'Kavita Menon',
-      recordedAt: '2026-08-29T17:00:00.000Z',
-    },
-    notes: 'Direct NEFT bank transfer received and verified via corporate bank reconciliation.',
-    createdAt: '2026-08-15T10:00:00.000Z',
-  },
-  {
-    id: 'inv-2026-090',
-    invoiceNumber: 'INV-2026-090',
+    id: 'inv-2026-001',
+    invoiceNumber: 'INV-2026-001',
     orgId: 'org-demo-001',
     orgName: 'Aura Architecture Studio',
-    clientEmail: 'contact@aurastudio.in',
+    clientEmail: 'demo@example.com',
     clientContact: 'Aarav Mehta',
+    status: 'paid',
+    subtotal: 49000,
+    taxRatePercent: 18,
+    taxAmount: 8820,
+    discountAmount: 0,
+    totalAmount: 57820,
+    billingPeriod: 'August 2026 Retainer',
     issueDate: '2026-08-01',
     dueDate: '2026-08-15',
-    status: 'paid',
+    paidAt: '2026-08-03',
     lineItems: [
-      { description: 'Growth Website Retainer & Managed CDN Hosting', quantity: 1, unitPrice: 2499 },
+      { description: 'Studio Enterprise Growth Retainer (Dedicated Lead, 3D WebGL, 99.98% SLA)', quantity: 1, unitPrice: 49000 },
     ],
-    subtotal: 2499,
-    taxRatePercent: 18,
-    taxAmount: 449.82,
-    discountAmount: 0,
-    totalAmount: 2948.82,
-    paidAt: '2026-08-05T12:30:00.000Z',
-    paymentDetails: {
-      method: 'upi',
-      referenceId: 'UPI/38829104812/Razorpay',
-      recordedBy: 'System Auto-Capture',
-      recordedAt: '2026-08-05T12:30:00.000Z',
-    },
-    notes: 'Paid via Razorpay UPI auto-debit.',
-    createdAt: '2026-08-01T08:00:00.000Z',
+    notes: 'Paid via Visa Corporate Card. GST Input Credit verified.',
   },
   {
-    id: 'inv-2026-091',
-    invoiceNumber: 'INV-2026-091',
+    id: 'inv-2026-002',
+    invoiceNumber: 'INV-2026-002',
+    orgId: 'org-store-002',
+    orgName: 'Aura Living Luxury Store',
+    clientEmail: 'store@example.com',
+    clientContact: 'Priya Sharma',
+    status: 'paid',
+    subtotal: 39000,
+    taxRatePercent: 18,
+    taxAmount: 7020,
+    discountAmount: 0,
+    totalAmount: 46020,
+    billingPeriod: 'August 2026 Retainer',
+    issueDate: '2026-08-01',
+    dueDate: '2026-08-15',
+    paidAt: '2026-08-05',
+    lineItems: [
+      { description: 'E-Commerce Growth Retainer & Razorpay Webhook Infrastructure', quantity: 1, unitPrice: 39000 },
+    ],
+    notes: 'Paid via Net Banking NEFT.',
+  },
+  {
+    id: 'inv-2026-003',
+    invoiceNumber: 'INV-2026-003',
     orgId: 'org-vantage-003',
     orgName: 'Studio Vantage Interiors',
-    clientEmail: 'info@studiovantage.design',
-    clientContact: 'Kabir Singhania',
-    issueDate: '2026-08-20',
-    dueDate: '2026-09-04',
-    status: 'pending',
-    lineItems: [
-      { description: 'Growth Website Retainer & 24/7 Monitoring', quantity: 1, unitPrice: 2499 },
-      { description: 'High-Res Interactive 3D Architectural Project Showcase Embeds', quantity: 1, unitPrice: 12000 },
-    ],
-    subtotal: 14499,
+    clientEmail: 'contact@studiovantage.design',
+    clientContact: 'Rohan Mehra',
+    status: 'paid',
+    subtotal: 59000,
     taxRatePercent: 18,
-    taxAmount: 2609.82,
-    discountAmount: 1000,
-    totalAmount: 16108.82,
-    paidAt: null,
-    paymentDetails: null,
-    notes: 'Net 15 days payment terms. Dispatched via automated billing email.',
-    createdAt: '2026-08-20T11:00:00.000Z',
-  },
-  {
-    id: 'inv-2026-092',
-    invoiceNumber: 'INV-2026-092',
-    orgId: 'org-zenith-005',
-    orgName: 'Zenith Advisory Partners',
-    clientEmail: 'contact@zenithadvisory.in',
-    clientContact: 'Vikramaditya Rao',
-    issueDate: '2026-07-28',
-    dueDate: '2026-08-12',
-    status: 'overdue',
-    lineItems: [
-      { description: 'Enterprise Monthly Retainer & Regulatory Compliance Audit', quantity: 1, unitPrice: 5999 },
-    ],
-    subtotal: 5999,
-    taxRatePercent: 18,
-    taxAmount: 1079.82,
+    taxAmount: 10620,
     discountAmount: 0,
-    totalAmount: 7078.82,
-    paidAt: null,
-    paymentDetails: null,
-    notes: 'First payment reminder dispatched on 2026-08-14. Escalate to client account owner if uncollected.',
-    createdAt: '2026-07-28T09:00:00.000Z',
+    totalAmount: 69620,
+    billingPeriod: 'August 2026 Retainer',
+    issueDate: '2026-08-01',
+    dueDate: '2026-08-15',
+    paidAt: '2026-08-04',
+    lineItems: [
+      { description: 'Enterprise Retainer (Turnkey Portfolios, Dedicated Account Manager)', quantity: 1, unitPrice: 59000 },
+    ],
+    notes: 'Corporate bank transfer confirmed.',
   },
   {
-    id: 'inv-2026-093',
-    invoiceNumber: 'INV-2026-093',
+    id: 'inv-2026-004',
+    invoiceNumber: 'INV-2026-004',
     orgId: 'org-apex-006',
-    orgName: 'Apex Legal Chambers',
-    clientEmail: 'contact@apexlaw.in',
-    clientContact: 'Adv. Rohan Malhotra',
+    orgName: 'Apex Law Partners LLP',
+    clientEmail: 'chambers@apexlaw.in',
+    clientContact: 'Vikram Singhania',
+    status: 'pending',
+    subtotal: 65000,
+    taxRatePercent: 18,
+    taxAmount: 11700,
+    discountAmount: 0,
+    totalAmount: 76700,
+    billingPeriod: 'August 2026 Retainer',
+    issueDate: '2026-08-20',
+    dueDate: '2026-09-05',
+    lineItems: [
+      { description: 'Legal Enterprise Retainer & Compliance Vault Monitoring', quantity: 1, unitPrice: 65000 },
+    ],
+    notes: 'Invoice sent to finance accounts team.',
+  },
+  {
+    id: 'inv-2026-005',
+    invoiceNumber: 'INV-2026-005',
+    orgId: 'org-moda-004',
+    orgName: 'Moda Luxe Fashion Atelier',
+    clientEmail: 'atelier@modaluxe.com',
+    clientContact: 'Ananya Roy',
+    status: 'overdue',
+    subtotal: 29000,
+    taxRatePercent: 18,
+    taxAmount: 5220,
+    discountAmount: 0,
+    totalAmount: 34220,
+    billingPeriod: 'July 2026 Retainer',
     issueDate: '2026-07-15',
     dueDate: '2026-07-30',
-    status: 'overdue',
     lineItems: [
-      { description: 'Maintenance+ Legacy Hosting & Domain Security Plan', quantity: 1, unitPrice: 1499 },
+      { description: 'Standard E-Commerce Retainer & Lookbook CMS Hosting', quantity: 1, unitPrice: 29000 },
     ],
-    subtotal: 1499,
-    taxRatePercent: 18,
-    taxAmount: 269.82,
-    discountAmount: 0,
-    totalAmount: 1768.82,
-    paidAt: null,
-    paymentDetails: null,
-    notes: 'Account suspended pending settlement of dues.',
-    createdAt: '2026-07-15T14:00:00.000Z',
+    notes: 'Follow-up automated reminder sent.',
   },
 ]
 
-function getRawStoredInvoices() {
+async function getRawStoredInvoices() {
+  try {
+    const snapshot = await getDocs(collection(db, 'invoices'))
+    if (!snapshot.empty) {
+      const invoices = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+      localStorage.setItem('webbound_invoices_db', JSON.stringify(invoices))
+      return invoices
+    }
+  } catch (e) {
+    console.warn('Firestore invoices query fallback:', e)
+  }
+
   try {
     const stored = localStorage.getItem('webbound_invoices_db')
     if (stored) {
       const parsed = JSON.parse(stored)
       if (Array.isArray(parsed) && parsed.length > 0) return parsed
     }
+    localStorage.setItem('webbound_invoices_db', JSON.stringify(INITIAL_INVOICES))
+    return INITIAL_INVOICES
   } catch (e) {
     console.warn('Failed to parse invoices:', e)
   }
-  localStorage.setItem('webbound_invoices_db', JSON.stringify(INITIAL_INVOICES))
-  return [...INITIAL_INVOICES]
+  return INITIAL_INVOICES
 }
 
 export async function getInvoices({
@@ -159,7 +152,7 @@ export async function getInvoices({
   status = 'all',
   orgId = 'all',
 } = {}) {
-  const invoices = getRawStoredInvoices()
+  const invoices = await getRawStoredInvoices()
 
   return invoices.filter((inv) => {
     const matchesSearch =
@@ -280,6 +273,12 @@ export async function createInvoice(invoiceData) {
     createdAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'invoices', newInvoice.id), newInvoice)
+  } catch (err) {
+    console.warn('Firestore createInvoice error:', err)
+  }
+
   invoices.unshift(newInvoice)
   localStorage.setItem('webbound_invoices_db', JSON.stringify(invoices))
 
@@ -299,7 +298,7 @@ export async function createInvoice(invoiceData) {
 }
 
 export async function recordInvoicePayment(invoiceId, paymentData) {
-  const invoices = getRawStoredInvoices()
+  const invoices = await getRawStoredInvoices()
   const index = invoices.findIndex((inv) => inv.id === invoiceId)
 
   if (index === -1) {
@@ -320,6 +319,12 @@ export async function recordInvoicePayment(invoiceId, paymentData) {
       recordedAt: new Date().toISOString(),
       notes: paymentData.notes || '',
     },
+  }
+
+  try {
+    await setDoc(doc(db, 'invoices', invoiceId), updatedInvoice, { merge: true })
+  } catch (err) {
+    console.warn('Firestore recordInvoicePayment error:', err)
   }
 
   invoices[index] = updatedInvoice

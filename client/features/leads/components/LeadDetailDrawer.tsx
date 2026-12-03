@@ -9,6 +9,8 @@ import {
   Building,
   Globe,
   Send,
+  Calendar,
+  User,
 } from 'lucide-react'
 import type { LeadItem, LeadStatus } from '../types/leads.types'
 
@@ -64,25 +66,25 @@ export function LeadDetailDrawer({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full max-w-lg bg-[#141418] border-l border-zinc-800 shadow-2xl h-full flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 z-10">
+      <div className="relative w-full max-w-lg bg-surface border-l border-border shadow-2xl h-full flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 z-10 text-text-primary">
         {/* Drawer Header */}
-        <div className="p-6 border-b border-zinc-800 flex items-start justify-between gap-4 bg-[#111114]">
+        <div className="p-5 sm:p-6 border-b border-border flex items-start justify-between gap-4 bg-surface-overlay/50">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-              Lead Details & History
+            <span className="text-[11px] font-bold text-text-tertiary uppercase tracking-wider">
+              Lead Details & Overview
             </span>
-            <h2 id="lead-drawer-title" className="text-xl font-bold text-white tracking-tight">
+            <h2 id="lead-drawer-title" className="text-xl font-bold text-text-primary tracking-tight">
               {lead.name}
             </h2>
             {lead.company && (
-              <p className="text-xs text-zinc-400 flex items-center gap-1.5 pt-0.5">
-                <Building className="w-3.5 h-3.5 text-zinc-500" />
+              <p className="text-xs text-text-secondary flex items-center gap-1.5 pt-0.5">
+                <Building className="w-3.5 h-3.5 text-text-tertiary" />
                 <span>{lead.company}</span>
               </p>
             )}
@@ -92,14 +94,14 @@ export function LeadDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close lead drawer"
-            className="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+            className="p-2 rounded-xl bg-surface hover:bg-surface-overlay border border-border text-text-tertiary hover:text-text-primary transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center shadow-2xs"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Quick Action Contact Buttons */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {lead.phone && (
@@ -108,7 +110,7 @@ export function LeadDetailDrawer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`WhatsApp ${lead.name}`}
-                className="inline-flex items-center justify-center gap-2 p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-colors min-h-[42px]"
+                className="inline-flex items-center justify-center gap-2 p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-xs transition-colors min-h-[42px]"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp</span>
@@ -119,7 +121,7 @@ export function LeadDetailDrawer({
               <a
                 href={`mailto:${lead.email}`}
                 aria-label={`Email ${lead.name}`}
-                className="inline-flex items-center justify-center gap-2 p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition-colors min-h-[42px]"
+                className="inline-flex items-center justify-center gap-2 p-2.5 rounded-xl bg-primary hover:bg-accent-hover text-primary-foreground text-xs font-semibold shadow-xs transition-colors min-h-[42px]"
               >
                 <Mail className="w-4 h-4" />
                 <span>Email</span>
@@ -130,7 +132,7 @@ export function LeadDetailDrawer({
               <a
                 href={`tel:${lead.phone}`}
                 aria-label={`Call ${lead.name}`}
-                className="inline-flex items-center justify-center gap-2 p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/20 transition-colors min-h-[42px]"
+                className="inline-flex items-center justify-center gap-2 p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition-colors min-h-[42px]"
               >
                 <Phone className="w-4 h-4" />
                 <span>Call</span>
@@ -138,54 +140,83 @@ export function LeadDetailDrawer({
             )}
           </div>
 
+          {/* Contact Details Card */}
+          <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-2 text-xs">
+            <span className="text-[11px] font-bold text-text-tertiary uppercase tracking-wider">
+              Contact Information
+            </span>
+            <div className="space-y-1.5 pt-1">
+              {lead.email && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-text-secondary">Email:</span>
+                  <a href={`mailto:${lead.email}`} className="font-semibold text-text-primary hover:text-accent truncate">
+                    {lead.email}
+                  </a>
+                </div>
+              )}
+              {lead.phone && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-text-secondary">Phone:</span>
+                  <a href={`tel:${lead.phone}`} className="font-semibold text-text-primary font-mono hover:text-accent">
+                    {lead.phone}
+                  </a>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-text-secondary">Received On:</span>
+                <span className="text-text-secondary font-mono">{lead.createdAt}</span>
+              </div>
+            </div>
+          </div>
+
           {/* Status Changer */}
-          <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
+          <div className="p-4 rounded-2xl bg-surface-raised border border-border space-y-2">
             <div className="flex items-center justify-between">
-              <label htmlFor="lead-pipeline-status" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="lead-pipeline-status" className="text-xs font-semibold text-text-primary">
                 Lead Pipeline Status
               </label>
-              <span className="text-[11px] text-zinc-500">Updates live</span>
+              <span className="text-[11px] text-text-tertiary">Updates live</span>
             </div>
 
             <select
               id="lead-pipeline-status"
               value={lead.status}
               onChange={(e) => onUpdateStatus(lead.id, e.target.value as LeadStatus)}
-              className="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500 cursor-pointer min-h-[38px]"
+              className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary focus:outline-none focus:border-accent cursor-pointer min-h-[38px]"
             >
-              <option value="new">🔴 New / Unread</option>
-              <option value="contacted">🔵 Contacted / Followed Up</option>
-              <option value="qualified">🟣 Qualified Opportunity</option>
-              <option value="converted">🟢 Converted / Won</option>
-              <option value="archived">⚪ Archived / Closed</option>
+              <option value="new">New / Unread</option>
+              <option value="contacted">Contacted / In Discussion</option>
+              <option value="qualified">Qualified Opportunity</option>
+              <option value="converted">Converted / Won</option>
+              <option value="archived">Archived / Closed</option>
             </select>
           </div>
 
           {/* Inquiry Message Box */}
-          <div className="p-5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-3">
+          <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">
                 Submitted Inquiry Message
               </h4>
-              <span className="text-[11px] text-zinc-400">{lead.createdAt}</span>
+              <span className="text-[11px] text-text-tertiary">{lead.createdAt}</span>
             </div>
 
-            <p className="text-xs text-zinc-200 leading-relaxed whitespace-pre-wrap bg-[#0c0c0e] p-3.5 rounded-xl border border-zinc-800/80">
+            <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-wrap bg-surface-overlay/60 p-3.5 rounded-xl border border-border">
               {lead.message || 'No written message provided.'}
             </p>
 
             {lead.pageUrl && (
-              <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 pt-1">
-                <Globe className="w-3.5 h-3.5 text-zinc-500" />
+              <div className="flex items-center gap-1.5 text-[11px] text-text-tertiary pt-1">
+                <Globe className="w-3.5 h-3.5 text-text-tertiary" />
                 <span>Captured from:</span>
-                <span className="text-indigo-400 font-mono truncate">{lead.pageUrl}</span>
+                <span className="text-accent font-mono truncate">{lead.pageUrl}</span>
               </div>
             )}
           </div>
 
           {/* Internal Notes & Remarks Section */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">
               Internal Team Remarks
             </h4>
 
@@ -204,7 +235,7 @@ export function LeadDetailDrawer({
                 <button
                   type="submit"
                   disabled={!noteText.trim()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-accent-hover text-primary-foreground text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer min-h-[32px] shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-accent-hover text-primary-foreground text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer min-h-[32px] shadow-xs"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Save Note</span>
@@ -215,14 +246,14 @@ export function LeadDetailDrawer({
             {/* Notes List */}
             <div className="space-y-2 pt-1">
               {(lead.notes || []).length === 0 ? (
-                <p className="text-xs text-text-tertiary italic p-3 text-center bg-surface rounded-xl border border-border">
+                <p className="text-xs text-text-tertiary italic p-3 text-center bg-surface-overlay/50 rounded-xl border border-border">
                   No internal remarks logged yet.
                 </p>
               ) : (
                 lead.notes?.map((n) => (
                   <div
                     key={n.id}
-                    className="p-3.5 rounded-xl bg-surface border border-border space-y-1"
+                    className="p-3.5 rounded-xl bg-surface-raised border border-border space-y-1"
                   >
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="font-semibold text-accent">{n.author}</span>
@@ -237,12 +268,12 @@ export function LeadDetailDrawer({
         </div>
 
         {/* Drawer Footer */}
-        <div className="p-4 border-t border-border bg-surface flex items-center justify-between text-xs text-text-tertiary">
+        <div className="p-4 border-t border-border bg-surface-overlay/50 flex items-center justify-between text-xs text-text-tertiary">
           <span>Captured via {lead.source.replace('_', ' ')}</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-surface-overlay hover:bg-surface border border-border text-text-primary text-xs font-semibold transition-colors cursor-pointer min-h-[34px]"
+            className="px-4 py-1.5 rounded-xl bg-surface hover:bg-surface-raised border border-border text-text-primary text-xs font-semibold transition-colors cursor-pointer min-h-[34px] shadow-2xs"
           >
             Close (Esc)
           </button>

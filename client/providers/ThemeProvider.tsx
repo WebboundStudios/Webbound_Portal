@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react'
 import { updateThemeTransitionStyles } from '@/lib/themeTransition'
 
 type Theme = 'light' | 'dark' | 'system'
@@ -25,29 +25,54 @@ interface ThemeProviderProps {
   defaultTheme?: Theme
 }
 
-export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProviderProps) {
+export function ThemeProvider({ children, defaultTheme = 'light' }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(defaultTheme)
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark')
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(
+    defaultTheme === 'dark' ? 'dark' : 'light'
+  )
+  const isFirstRender = useRef(true)
 
-  // On mount, read persisted preference
+  // On mount, sync React state with persisted storage and the DOM state set by head script
   useEffect(() => {
-    const stored = localStorage.getItem('wb-theme') as Theme | null
-    if (stored && ['light', 'dark', 'system'].includes(stored)) {
-      setThemeState(stored)
+    try {
+      const stored = localStorage.getItem('wb-theme') as Theme | null
+      const isDarkInDom = document.documentElement.classList.contains('dark')
+      const initialResolved: 'light' | 'dark' = isDarkInDom ? 'dark' : 'light'
+
+      setResolvedTheme(initialResolved)
+      if (stored && ['light', 'dark', 'system'].includes(stored)) {
+        setThemeState(stored)
+      } else {
+        setThemeState(initialResolved)
+      }
+    } catch (e) {
+      console.warn('Theme preference read error:', e)
     }
   }, [])
 
-  // Whenever theme changes, apply class to <html>
+  // Whenever theme changes (after initial mount), apply class to <html>
   useEffect(() => {
+    // Skip initial mount so we do not override what the head script already rendered
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      if (theme !== 'system') {
+        return
+      }
+    }
+
     const root = document.documentElement
 
     const applyTheme = (resolved: 'light' | 'dark') => {
       setResolvedTheme(resolved)
       if (resolved === 'dark') {
-        root.classList.add('dark')
+        if (!root.classList.contains('dark')) {
+          root.classList.add('dark')
+        }
         root.style.colorScheme = 'dark'
       } else {
-        root.classList.remove('dark')
+        if (root.classList.contains('dark')) {
+          root.classList.remove('dark')
+        }
         root.style.colorScheme = 'light'
       }
     }
@@ -67,7 +92,31 @@ export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProvider
   const setTheme = useCallback((next: Theme) => {
     const switchTheme = () => {
       setThemeState(next)
-      localStorage.setItem('wb-theme', next)
+      try {
+        localStorage.setItem('wb-theme', next)
+      } catch (e) {
+        console.warn('Unable to persist theme to localStorage', e)
+      }
+
+      const root = document.documentElement
+      const isDark =
+        next === 'system'
+          ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          : next === 'dark'
+
+      const resolved: 'light' | 'dark' = isDark ? 'dark' : 'light'
+      setResolvedTheme(resolved)
+      if (isDark) {
+        if (!root.classList.contains('dark')) {
+          root.classList.add('dark')
+        }
+        root.style.colorScheme = 'dark'
+      } else {
+        if (root.classList.contains('dark')) {
+          root.classList.remove('dark')
+        }
+        root.style.colorScheme = 'light'
+      }
     }
 
     if (typeof document !== 'undefined' && 'startViewTransition' in document) {

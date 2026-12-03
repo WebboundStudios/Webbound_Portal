@@ -70,7 +70,7 @@ export function PortalFeedbackModal({
               Share Feedback or Request Features
             </h2>
             <p className="text-xs text-zinc-400">
-              Help us tailor the Webbound Client Experience for your studio team.
+              Help us tailor the client experience for your studio team.
             </p>
           </div>
 
@@ -87,7 +87,7 @@ export function PortalFeedbackModal({
           {/* Star Rating */}
           <div className="space-y-2 text-center">
             <label className="text-xs font-semibold text-zinc-300">
-              How would you rate your Webbound portal experience?
+              How would you rate your portal experience?
             </label>
 
             <div className="flex items-center justify-center gap-2 pt-1">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getTickets,
@@ -10,6 +10,7 @@ import {
   computeSupportStats,
   DEFAULT_TICKETS,
 } from '../services/support.service'
+import { subscribeToCollection, where } from '@/lib/firebase/firestore'
 import type {
   TicketItem,
   TicketStatus,
@@ -27,9 +28,29 @@ export function useSupport() {
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
+  // Live onSnapshot real-time listener: syncs tickets and replies instantly without refreshing
+  useEffect(() => {
+    if (!user?.organizationId) return
+
+    const unsubscribe = subscribeToCollection<TicketItem>(
+      'tickets',
+      [where('organizationId', '==', user.organizationId)],
+      (liveTickets) => {
+        if (liveTickets) {
+          queryClient.setQueryData(['tickets', user.organizationId], liveTickets)
+        }
+      }
+    )
+
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe()
+    }
+  }, [user?.organizationId, queryClient])
+
   const ticketsQuery = useQuery<TicketItem[]>({
     queryKey: ['tickets', user?.organizationId || 'default'],
     queryFn: () => getTickets(user?.organizationId),
+    initialData: DEFAULT_TICKETS,
     staleTime: 30 * 1000,
   })
 

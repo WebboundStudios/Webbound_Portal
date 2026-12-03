@@ -1,5 +1,7 @@
 import {
   fetchCollection,
+  fetchDoc,
+  setDocument,
   addDocument,
   updateDocument,
   where,
@@ -18,132 +20,7 @@ import type {
   SupportSummaryStats,
 } from '../types/support.types'
 
-export const DEFAULT_TICKETS: TicketItem[] = [
-  {
-    id: 'ticket-001',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    ticketNumber: 'WB-1082',
-    title: 'Replace Homepage Hero Video & Add 4K Drone Reel',
-    description:
-      'We have shot a new 4K drone reel of our completed Vera Court project. Can you replace the existing background video on the homepage hero section?',
-    category: 'change_request',
-    priority: 'high',
-    status: 'in_progress',
-    pageUrl: 'https://aura-interiors.webbound.in/',
-    assignedTo: 'Aryan (Webbound Dev Lead)',
-    messages: [
-      {
-        id: 'msg-1',
-        senderName: 'Vera Architecture Team',
-        senderRole: 'client',
-        content:
-          'We uploaded the new drone reel mp4 and poster image to our shared Google Drive link. Please make sure autoplay and muted flags remain enabled on mobile viewports.',
-        createdAt: 'Today, 10:15 AM',
-      },
-      {
-        id: 'msg-2',
-        senderName: 'Aryan (Webbound)',
-        senderRole: 'webbound_team',
-        content:
-          'Received! We compressed the video to WebM and H.264 AVIF formats for ultra-fast mobile loading. Deploying to the staging preview shortly for your sign-off.',
-        createdAt: 'Today, 11:30 AM',
-      },
-    ],
-    createdAt: 'Today, 10:15 AM',
-    updatedAt: 'Today, 11:30 AM',
-  },
-  {
-    id: 'ticket-002',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    ticketNumber: 'WB-1079',
-    title: 'Add New Floor Plans Tab to Project Details View',
-    description:
-      'We want prospective clients to be able to toggle between "High-Res Photography" and "Architectural Floor Plans" on all single project detail pages.',
-    category: 'feature',
-    priority: 'medium',
-    status: 'open',
-    pageUrl: 'https://aura-interiors.webbound.in/projects/vera-court',
-    assignedTo: 'Webbound Engineering',
-    messages: [
-      {
-        id: 'msg-3',
-        senderName: 'Vera Architecture Team',
-        senderRole: 'client',
-        content:
-          'We have high-resolution PDF blueprints that we want visitors to preview with pinch-to-zoom support on mobile.',
-        createdAt: 'Yesterday, 03:40 PM',
-      },
-    ],
-    createdAt: 'Yesterday, 03:40 PM',
-    updatedAt: 'Yesterday, 03:40 PM',
-  },
-  {
-    id: 'ticket-003',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    ticketNumber: 'WB-1065',
-    title: 'Mobile Safari Contact Form Textarea Overflow Fix',
-    description:
-      'On iPhone 15 Pro Safari, the inquiry message box was slightly overflowing the viewport padding.',
-    category: 'bug',
-    priority: 'urgent',
-    status: 'resolved',
-    pageUrl: 'https://aura-interiors.webbound.in/contact',
-    assignedTo: 'Aryan (Webbound)',
-    messages: [
-      {
-        id: 'msg-4',
-        senderName: 'Vera Architecture Team',
-        senderRole: 'client',
-        content: 'Noticed this during mobile client presentation.',
-        createdAt: 'Aug 15, 2026',
-      },
-      {
-        id: 'msg-5',
-        senderName: 'Aryan (Webbound)',
-        senderRole: 'webbound_team',
-        content:
-          'Fixed in production! Added `w-full max-w-full box-border` with iOS viewport dynamic safe area padding. Verified on iOS Safari and Chrome.',
-        createdAt: 'Aug 15, 2026',
-      },
-      {
-        id: 'msg-6',
-        senderName: 'Vera Architecture Team',
-        senderRole: 'client',
-        content: 'Verified on our end. Looks razor sharp now. Thank you!',
-        createdAt: 'Aug 16, 2026',
-      },
-    ],
-    createdAt: 'Aug 15, 2026',
-    updatedAt: 'Aug 16, 2026',
-  },
-  {
-    id: 'ticket-004',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    ticketNumber: 'WB-1051',
-    title: 'Instagram Feed Sync & Auto-Embed Token Renewal',
-    description: 'Scheduled semi-annual Instagram Graph API token refresh.',
-    category: 'inquiry',
-    priority: 'low',
-    status: 'closed',
-    pageUrl: 'https://aura-interiors.webbound.in/',
-    assignedTo: 'Webbound Automation',
-    messages: [
-      {
-        id: 'msg-7',
-        senderName: 'Webbound Automation',
-        senderRole: 'webbound_team',
-        content: 'Instagram Graph API access token renewed automatically for 180 days.',
-        createdAt: 'Aug 02, 2026',
-      },
-    ],
-    createdAt: 'Aug 02, 2026',
-    updatedAt: 'Aug 02, 2026',
-  },
-]
+export const DEFAULT_TICKETS: TicketItem[] = []
 
 export function computeSupportStats(tickets: TicketItem[]): SupportSummaryStats {
   const activeTickets = tickets.filter(
@@ -168,25 +45,30 @@ const STORAGE_KEY = 'support_tickets'
  * Synchronizes with client storage across page refreshes.
  */
 export async function getTickets(organizationId?: string): Promise<TicketItem[]> {
-  const stored = getStoredItem<TicketItem[]>(STORAGE_KEY, DEFAULT_TICKETS)
+  const orgKey = organizationId ? `${STORAGE_KEY}_${organizationId}` : STORAGE_KEY
 
-  if (!organizationId || organizationId === 'org-demo-001') {
-    return stored
-  }
-
-  try {
-    const data = await fetchCollection<TicketItem>('tickets', [
-      where('organizationId', '==', organizationId),
-      orderBy('createdAt', 'desc'),
-    ])
-    if (data && data.length > 0) {
-      setStoredItem(STORAGE_KEY, data)
-      return data
+  if (organizationId) {
+    try {
+      const data = await fetchCollection<TicketItem>('tickets', [
+        where('organizationId', '==', organizationId),
+      ])
+      if (data) {
+        // In-memory sort avoids Firestore composite index requirement
+        data.sort((a, b) => {
+          const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0
+          const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0
+          return timeB - timeA
+        })
+        setStoredItem(orgKey, data)
+        return data
+      }
+    } catch (err) {
+      console.warn('Firestore tickets fetch error:', err)
     }
-    return stored
-  } catch (err) {
-    return stored
   }
+
+  const stored = getStoredItem<TicketItem[]>(orgKey, [])
+  return stored || []
 }
 
 /**
@@ -194,13 +76,14 @@ export async function getTickets(organizationId?: string): Promise<TicketItem[]>
  */
 export async function createTicket(
   payload: CreateTicketPayload,
-  organizationId = 'org-demo-001',
+  organizationId = 'org-default',
   clientName = 'Client User'
 ): Promise<TicketItem> {
+  const orgKey = `${STORAGE_KEY}_${organizationId}`
   const newTicket: TicketItem = {
     id: `ticket-${Date.now()}`,
     organizationId,
-    websiteId: 'site-default-001',
+    websiteId: 'site-default',
     ticketNumber: `WB-${Math.floor(1000 + Math.random() * 9000)}`,
     title: payload.title,
     description: payload.description,
@@ -208,7 +91,7 @@ export async function createTicket(
     priority: payload.priority,
     status: 'open',
     pageUrl: payload.pageUrl,
-    assignedTo: 'Webbound Engineering Desk',
+    assignedTo: 'Engineering Desk',
     messages: [
       {
         id: `msg-${Date.now()}`,
@@ -218,21 +101,21 @@ export async function createTicket(
         createdAt: 'Just now',
       },
     ],
-    createdAt: 'Just now',
-    updatedAt: 'Just now',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   }
 
   // 1. Update persistent local storage
-  updateStoredList<TicketItem>(STORAGE_KEY, DEFAULT_TICKETS, (items) => [
+  updateStoredList<TicketItem>(orgKey, [], (items) => [
     newTicket,
     ...items,
   ])
 
-  // 2. Sync to Firestore if configured
+  // 2. Sync to Firestore
   try {
-    await addDocument('tickets', newTicket)
+    await setDocument('tickets', newTicket.id, newTicket)
   } catch (err) {
-    // Handled by local persistence
+    console.warn('Firestore ticket create sync error:', err)
   }
 
   return newTicket
@@ -251,27 +134,35 @@ export async function sendTicketMessage(
     senderName,
     senderRole: 'client',
     content,
-    createdAt: 'Just now',
+    createdAt: new Date().toISOString(),
   }
 
+  let currentMessages: TicketMessage[] = [newMsg]
+
   updateStoredList<TicketItem>(STORAGE_KEY, DEFAULT_TICKETS, (items) =>
-    items.map((t) =>
-      t.id === ticketId
-        ? {
-            ...t,
-            messages: [...t.messages, newMsg],
-            updatedAt: 'Just now',
-          }
-        : t
-    )
+    items.map((t) => {
+      if (t.id === ticketId) {
+        currentMessages = [...(t.messages || []), newMsg]
+        return {
+          ...t,
+          messages: currentMessages,
+          updatedAt: new Date().toISOString(),
+        }
+      }
+      return t
+    })
   )
 
   try {
-    await updateDocument('tickets', ticketId, {
+    const existing = await fetchDoc<TicketItem>('tickets', ticketId)
+    const messages = existing?.messages ? [...existing.messages, newMsg] : currentMessages
+    await setDocument('tickets', ticketId, {
+      ...(existing || {}),
+      messages,
       updatedAt: new Date().toISOString(),
     })
   } catch (err) {
-    // Handled by local persistence
+    console.warn('Firestore sendTicketMessage sync error:', err)
   }
 
   return newMsg

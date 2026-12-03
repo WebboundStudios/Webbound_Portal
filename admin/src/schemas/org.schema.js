@@ -22,6 +22,7 @@ export const organizationSchema = z.object({
   status: z.enum(['active', 'suspended', 'archived']),
   monthlyRate: z.number().nonnegative().optional(),
   billingCycle: z.enum(['monthly', 'annual']),
+  password: z.string().min(6, 'Initial client password must be at least 6 characters').optional(),
   notes: z.string().optional(),
 })
 

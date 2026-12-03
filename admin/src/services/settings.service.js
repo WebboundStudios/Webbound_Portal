@@ -5,7 +5,7 @@ const INITIAL_TEAM_MEMBERS = [
   {
     id: 'usr-admin-001',
     displayName: 'Simerdeep Singh',
-    email: 'admin@webbound.in',
+    email: 'admin@example.com',
     role: ADMIN_ROLES.SUPER_ADMIN,
     status: 'active',
     lastActive: 'Just now',
@@ -15,7 +15,7 @@ const INITIAL_TEAM_MEMBERS = [
   {
     id: 'usr-support-002',
     displayName: 'Rajesh Sharma',
-    email: 'support@webbound.in',
+    email: 'support@example.com',
     role: ADMIN_ROLES.SUPPORT,
     status: 'active',
     lastActive: '12 mins ago',
@@ -25,7 +25,7 @@ const INITIAL_TEAM_MEMBERS = [
   {
     id: 'usr-content-003',
     displayName: 'Neha Verma',
-    email: 'content@webbound.in',
+    email: 'content@example.com',
     role: ADMIN_ROLES.CONTENT_MANAGER,
     status: 'active',
     lastActive: '1 hour ago',
@@ -35,7 +35,7 @@ const INITIAL_TEAM_MEMBERS = [
   {
     id: 'usr-billing-004',
     displayName: 'Kavita Menon',
-    email: 'billing@webbound.in',
+    email: 'billing@example.com',
     role: ADMIN_ROLES.BILLING_OPS,
     status: 'active',
     lastActive: '3 hours ago',
@@ -48,7 +48,7 @@ const INITIAL_PLATFORM_SETTINGS = {
   sessionTimeoutMinutes: 120,
   twoFactorEnforced: true,
   maintenanceMode: false,
-  maintenanceMessage: 'Webbound Admin is undergoing scheduled database maintenance.',
+  maintenanceMessage: 'The admin console is undergoing scheduled database maintenance.',
   notifyOnCriticalOutage: true,
   allowedIpRanges: ['103.44.12.0/24', '122.161.45.0/24'],
 }

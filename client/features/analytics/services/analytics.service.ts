@@ -16,12 +16,12 @@ function generateTrendData(days: number, multiplier = 1): DailyTrafficPoint[] {
     const day = d.getDate()
     const formatted = `${month} ${day}`
 
-    // Smooth realistic organic curve with weekly variance
+    // Smooth realistic organic curve with weekly variance (deterministic for SSR hydration consistency)
     const isWeekend = d.getDay() === 0 || d.getDay() === 6
     const baseVisitors = isWeekend ? 180 : 290
-    const randomVariation = Math.floor(Math.sin(i * 0.4) * 45 + (Math.random() * 30 - 15))
-    const visitors = Math.max(50, Math.round((baseVisitors + randomVariation) * multiplier))
-    const pageViews = Math.round(visitors * (2.8 + Math.random() * 0.4))
+    const deterministicVariation = Math.floor(Math.sin(i * 0.4) * 45 + Math.cos(i * 0.8) * 12)
+    const visitors = Math.max(50, Math.round((baseVisitors + deterministicVariation) * multiplier))
+    const pageViews = Math.round(visitors * (2.8 + ((i % 5) * 0.08)))
 
     points.push({
       date: formatted,

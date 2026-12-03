@@ -98,19 +98,12 @@ export function InvoiceViewSheet({
           <div className="flex justify-between items-start border-b border-border pb-5">
             <div>
               <div className="flex items-center gap-2.5">
-                <img
-                  src="/android-chrome-512x512.png"
-                  alt="Webbound Logo"
-                  className="w-8 h-8 rounded-lg object-contain shrink-0 shadow-xs print:w-8 print:h-8"
-                />
                 <h1 className="text-base font-bold tracking-tight text-text-primary print:text-black">
-                  WEBBOUND TECHNOLOGIES
+                  SERVICE PROVIDER
                 </h1>
               </div>
               <p className="text-[11px] text-text-tertiary mt-1 print:text-gray-600">
-                Webbound Technologies Private Limited<br />
-                Bandra Kurla Complex, Mumbai, Maharashtra 400051<br />
-                GSTIN: 27AABCT9981Q1ZZ • support@webbound.in
+                Billing and tax registration details are available in your service agreement.
               </p>
             </div>
 
@@ -209,34 +202,18 @@ export function InvoiceViewSheet({
             </div>
           </div>
 
-          {/* Direct Bank Account / Payment Instructions */}
           <div className="p-4 rounded-xl bg-surface-overlay/60 border border-border space-y-1.5 text-[11px] print:border-gray-300">
             <span className="font-semibold text-text-primary uppercase tracking-wider block print:text-black">
-              Bank Wire Transfer (NEFT / RTGS / IMPS)
+              Payment Instructions
             </span>
-            <div className="grid grid-cols-2 gap-2 text-text-secondary font-mono text-[10px] print:text-gray-700">
-              <div>
-                <span className="text-text-tertiary block">Account Name:</span>
-                <span className="font-bold text-text-primary">Webbound Technologies LLP</span>
-              </div>
-              <div>
-                <span className="text-text-tertiary block">Bank Name:</span>
-                <span className="font-bold text-text-primary">HDFC Bank, BKC Branch</span>
-              </div>
-              <div>
-                <span className="text-text-tertiary block">Account Number:</span>
-                <span className="font-bold text-text-primary">50200088192341</span>
-              </div>
-              <div>
-                <span className="text-text-tertiary block">IFSC Code:</span>
-                <span className="font-bold text-text-primary">HDFC0000240</span>
-              </div>
-            </div>
+            <p className="text-text-secondary print:text-gray-700">
+              Refer to your service agreement for payment details.
+            </p>
           </div>
 
           {/* Footer Note */}
           <div className="text-center pt-4 border-t border-border/60 text-[10px] text-text-tertiary">
-            <p>Thank you for choosing Webbound Technologies.</p>
+            <p>Thank you for your business.</p>
             <p className="mt-0.5">This is a computer-generated tax invoice and requires no physical signature.</p>
           </div>
         </div>

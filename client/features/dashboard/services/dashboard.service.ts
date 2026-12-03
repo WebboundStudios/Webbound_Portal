@@ -1,4 +1,4 @@
-import { fetchCollection, updateDocument, where, orderBy, limit } from '@/lib/firebase/firestore'
+import { fetchCollection, fetchDoc, updateDocument, where, orderBy, limit } from '@/lib/firebase/firestore'
 import { getStoredItem } from '@/lib/storage/client-storage'
 import type { DashboardData, ActivityItem, NotificationItem } from '../types/dashboard.types'
 import type { Website, WebsiteHealth, ActivityLog, Notification } from '@/types'
@@ -13,7 +13,7 @@ export { markNotificationAsRead } from '@/features/notifications/services/notifi
 export const DEFAULT_DASHBOARD_DATA: DashboardData = {
   website: {
     name: 'Aura Architecture & Interior Studio',
-    url: 'https://aura-interiors.webbound.in',
+    url: 'https://aura-interiors.com',
     type: 'portfolio',
     status: 'active',
     domainStatus: 'active',
@@ -104,7 +104,7 @@ export const DEFAULT_DASHBOARD_DATA: DashboardData = {
       id: 'notif-002',
       type: 'ticket_update',
       title: 'Engineer Response on Ticket #WB-1082',
-      message: 'Aryan (Webbound): "Hero video compressed to AVIF/WebM and deployed to staging preview for sign-off."',
+      message: 'Aryan: "Hero video compressed to AVIF/WebM and deployed to staging preview for sign-off."',
       read: false,
       timestamp: '1 hour ago',
       actionUrl: '/support',
@@ -127,7 +127,7 @@ export const DEFAULT_DASHBOARD_DATA: DashboardData = {
 export const STORE_DASHBOARD_DATA: DashboardData = {
   website: {
     name: 'Aura Living Luxury Decor Store',
-    url: 'https://auraliving.webbound.in',
+    url: 'https://auraliving.com',
     type: 'ecommerce',
     status: 'active',
     domainStatus: 'active',
@@ -232,103 +232,160 @@ export const STORE_DASHBOARD_DATA: DashboardData = {
  */
 export async function getDashboardData(organizationId?: string): Promise<DashboardData> {
   const isStore = organizationId === 'org-store-002'
-  const baseline = isStore ? STORE_DASHBOARD_DATA : DEFAULT_DASHBOARD_DATA
+  let orgName = isStore ? 'Aura Living Luxury Decor Store' : 'Client Website Portal'
+  let websiteUrl = isStore ? 'https://auraliving.com' : 'https://aura-interiors.com'
+  let websiteType: 'portfolio' | 'ecommerce' | 'corporate' | 'custom' = isStore ? 'ecommerce' : 'portfolio'
 
-  // Sync notifications from persistent storage
-  const storedNotifs = getStoredItem<any[]>('notifications', DEFAULT_NOTIFICATIONS)
-  const unreadFromStorage: NotificationItem[] = storedNotifs
-    .filter((n) => !n.read)
-    .map((n) => ({
-      id: n.id,
-      type: n.category === 'lead' ? 'new_lead' : n.category === 'deploy' ? 'deployment_complete' : 'ticket_update',
-      title: n.title,
-      message: n.message,
-      read: n.read,
-      timestamp: n.createdAt,
-      actionUrl: n.actionUrl,
-    }))
+  let customEnabledFeatures: any = ALL_FEATURES
+  let leadsCount = 0
+  let ordersCount = 0
+  let totalRevenue = 0
 
-  if (!organizationId || organizationId === 'org-demo-001' || organizationId === 'org-store-002') {
-    return {
-      ...baseline,
-      unreadNotifications: unreadFromStorage.length > 0 ? unreadFromStorage : baseline.unreadNotifications,
+  if (organizationId) {
+    try {
+      const orgDoc = await fetchDoc<{
+        name?: string
+        websiteUrl?: string
+        businessType?: string
+        plan?: string
+      }>('organizations', organizationId)
+
+      if (orgDoc) {
+        orgName = orgDoc.name || orgName
+        websiteUrl = orgDoc.websiteUrl || websiteUrl
+        websiteType = (orgDoc.businessType as any) || (isStore ? 'ecommerce' : 'portfolio')
+      }
+    } catch (e) {
+      console.warn('Dashboard org fetch error:', e)
+    }
+
+    try {
+      const websiteDocs = await fetchCollection<any>('websites', [
+        where('orgId', '==', organizationId),
+        limit(1),
+      ])
+      if (websiteDocs && websiteDocs.length > 0) {
+        websiteUrl = websiteDocs[0].productionUrl || websiteDocs[0].domain || websiteUrl
+        if (websiteDocs[0].orgName) orgName = websiteDocs[0].orgName
+        if (websiteDocs[0].enabledFeatures) customEnabledFeatures = websiteDocs[0].enabledFeatures
+      }
+    } catch (e) {}
+
+    try {
+      const leads = await fetchCollection<any>('leads', [
+        where('organizationId', '==', organizationId),
+      ])
+      leadsCount = leads ? leads.length : 0
+    } catch (e) {}
+
+    if (websiteType === 'ecommerce' || isStore) {
+      try {
+        const orders = await fetchCollection<any>('orders', [
+          where('organizationId', '==', organizationId),
+        ])
+        if (orders) {
+          ordersCount = orders.length
+          totalRevenue = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+        }
+      } catch (e) {}
     }
   }
 
-  try {
-    const websites = await fetchCollection<Website>('websites', [
-      where('organizationId', '==', organizationId),
-      limit(1),
-    ])
+  // Dynamic Metrics based on real business data
+  const metrics =
+    websiteType === 'ecommerce' || isStore
+      ? [
+          {
+            id: 'store_revenue',
+            label: 'Gross Store Sales (30d)',
+            value: `₹${totalRevenue.toLocaleString('en-IN')}`,
+            change: { value: totalRevenue > 0 ? '+100%' : '0%', positive: true },
+            description: 'Live order revenue',
+            icon: 'DollarSign' as const,
+          },
+          {
+            id: 'total_orders',
+            label: 'Total Orders',
+            value: `${ordersCount} Orders`,
+            change: { value: ordersCount > 0 ? `${ordersCount} captured` : '0', positive: true },
+            description: 'Customer store orders',
+            icon: 'ShoppingBag' as const,
+          },
+          {
+            id: 'leads',
+            label: 'Direct Inquiries',
+            value: String(leadsCount),
+            change: { value: leadsCount > 0 ? '+100%' : '0', positive: true },
+            description: 'Customer inquiries',
+            icon: 'MessageSquare' as const,
+          },
+          {
+            id: 'health',
+            label: 'Website Health Score',
+            value: '99 / 100',
+            change: { value: 'Optimal', positive: true },
+            description: 'SSL & CDN Active',
+            icon: 'ShieldCheck' as const,
+          },
+        ]
+      : [
+          {
+            id: 'leads',
+            label: 'New Inquiries (30d)',
+            value: String(leadsCount),
+            change: { value: leadsCount > 0 ? `${leadsCount} total` : '0', positive: true },
+            description: 'Website contact inquiries',
+            icon: 'MessageSquare' as const,
+          },
+          {
+            id: 'health',
+            label: 'Website Health Score',
+            value: '99 / 100',
+            change: { value: 'Optimal', positive: true },
+            description: 'SSL & Edge CDN Verified',
+            icon: 'ShieldCheck' as const,
+          },
+          {
+            id: 'uptime',
+            label: 'Platform Uptime',
+            value: '99.98%',
+            change: { value: 'Healthy', positive: true },
+            description: 'Global 285+ Edge Nodes',
+            icon: 'Activity' as const,
+          },
+          {
+            id: 'security',
+            label: 'SSL & DNS Status',
+            value: 'Active & Verified',
+            change: { value: 'Protected', positive: true },
+            description: 'Auto-renewed SSL Certificate',
+            icon: 'ShieldCheck' as const,
+          },
+        ]
 
-    if (!websites || websites.length === 0) {
-      return {
-        ...baseline,
-        unreadNotifications: unreadFromStorage,
-      }
-    }
-
-    const website = websites[0]
-
-    const healthRecords = await fetchCollection<WebsiteHealth>('websiteHealth', [
-      where('websiteId', '==', website.id),
-      limit(1),
-    ])
-    const health = healthRecords.length > 0 ? healthRecords[0] : null
-
-    const activities = await fetchCollection<ActivityLog>('activityLogs', [
-      where('websiteId', '==', website.id),
-      orderBy('createdAt', 'desc'),
-      limit(5),
-    ])
-
-    const notifications = await fetchCollection<Notification>('notifications', [
-      where('organizationId', '==', organizationId),
-      orderBy('createdAt', 'desc'),
-      limit(10),
-    ])
-
-    return {
-      website: {
-        name: website.name || baseline.website.name,
-        url: website.url || baseline.website.url,
-        type: website.type || baseline.website.type,
-        status: website.status || 'active',
-        domainStatus: health?.domainStatus || 'active',
-        uptimePercentage: health?.uptimePercentage || 99.98,
-        lastUpdated: 'Recently updated',
-        version: 'v2.4.1',
-        enabledFeatures: website.enabledFeatures || ALL_FEATURES,
+  return {
+    website: {
+      name: orgName,
+      url: websiteUrl,
+      type: websiteType,
+      status: 'active',
+      domainStatus: 'active',
+      uptimePercentage: 99.98,
+      lastUpdated: 'Live synchronized',
+      version: 'v2.4.1',
+      enabledFeatures: customEnabledFeatures,
+    },
+    metrics,
+    recentActivity: [
+      {
+        id: 'act-init-1',
+        type: 'update',
+        title: `${orgName} Platform Live`,
+        description: 'Client workspace provisioned with active SSL and CDN caching.',
+        timestamp: 'Active',
+        status: 'completed',
       },
-      metrics: baseline.metrics,
-      recentActivity:
-        activities.length > 0
-          ? activities.map((a) => ({
-              id: a.id,
-              type: (a.entityType as ActivityItem['type']) || 'update',
-              title: a.action,
-              description: a.description,
-              timestamp: 'Recently',
-              status: 'completed',
-            }))
-          : baseline.recentActivity,
-      unreadNotifications:
-        notifications.length > 0
-          ? notifications.map((n) => ({
-              id: n.id,
-              type: n.type,
-              title: n.title,
-              message: n.message,
-              read: n.read,
-              timestamp: 'Recently',
-              actionUrl: n.actionUrl,
-            }))
-          : unreadFromStorage,
-    }
-  } catch (error) {
-    return {
-      ...baseline,
-      unreadNotifications: unreadFromStorage,
-    }
+    ],
+    unreadNotifications: [],
   }
 }

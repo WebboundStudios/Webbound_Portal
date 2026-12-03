@@ -35,30 +35,30 @@ export function formatAuthError(error) {
 
 // Demo Admin Profiles
 const DEMO_ADMINS = {
-  'admin@webbound.in': {
+  'admin@example.com': {
     uid: 'admin-super-001',
-    email: 'admin@webbound.in',
+    email: 'admin@example.com',
     displayName: 'Simerdeep Singh',
     role: ADMIN_ROLES.SUPER_ADMIN,
     title: 'Lead Architect & Super Admin',
   },
-  'support@webbound.in': {
+  'support@example.com': {
     uid: 'admin-support-002',
-    email: 'support@webbound.in',
+    email: 'support@example.com',
     displayName: 'Alex Mercer',
     role: ADMIN_ROLES.SUPPORT,
     title: 'Support Operations Lead',
   },
-  'content@webbound.in': {
+  'content@example.com': {
     uid: 'admin-content-003',
-    email: 'content@webbound.in',
+    email: 'content@example.com',
     displayName: 'Elena Vance',
     role: ADMIN_ROLES.CONTENT_MANAGER,
     title: 'Content & Documentation Lead',
   },
-  'billing@webbound.in': {
+  'billing@example.com': {
     uid: 'admin-billing-004',
-    email: 'billing@webbound.in',
+    email: 'billing@example.com',
     displayName: 'Marcus Vance',
     role: ADMIN_ROLES.BILLING_OPS,
     title: 'Finance & Invoicing Specialist',

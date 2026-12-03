@@ -34,7 +34,7 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState('+91 98102 44321')
   const [role, setRole] = useState('Principal Architect / Managing Director')
   const [companyName, setCompanyName] = useState('Aura Architecture & Spatial Design')
-  const [websiteUrl, setWebsiteUrl] = useState('https://aura-architects.webbound.in')
+  const [websiteUrl, setWebsiteUrl] = useState('')
   const [gstin, setGstin] = useState('07AABCA1234F1Z5')
   const [address, setAddress] = useState('Level 6, One Horizon Center, Golf Course Road, DLF Phase 5, Gurugram, Haryana 122002')
   
@@ -132,7 +132,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex items-center justify-between text-text-secondary">
                 <span>Account Manager:</span>
-                <span className="font-medium text-text-primary">Aryan (Webbound)</span>
+                <span className="font-medium text-text-primary">Aryan</span>
               </div>
               <div className="flex items-center justify-between text-text-secondary">
                 <span>Member Since:</span>

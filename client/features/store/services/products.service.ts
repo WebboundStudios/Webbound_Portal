@@ -11,145 +11,35 @@ import type {
   ProductFilterStock,
 } from '../types/store.types'
 
-export const DEFAULT_PRODUCTS: ProductItem[] = [
-  {
-    id: 'prod-001',
-    organizationId: 'org-demo-001',
-    title: 'Cantilever Brushed Brass Floor Lamp',
-    slug: 'cantilever-brushed-brass-floor-lamp',
-    description:
-      'Minimalist architectural floor lamp with a solid brass cantilever arm and hand-blown frosted glass sphere diffuser. Integrated dimmable 2700K warm LED.',
-    price: 18500,
-    compareAtPrice: 22000,
-    currency: 'INR',
-    sku: 'AUR-LGT-001',
-    stockCount: 14,
-    lowStockThreshold: 5,
-    category: 'lighting',
-    status: 'active',
-    imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
-    tags: ['Bestseller', 'Architectural Lighting', 'Brass'],
-    featured: true,
-    weightKg: 8.5,
-    createdAt: 'Today, 10:00 AM',
-    updatedAt: 'Today, 10:00 AM',
-  },
-  {
-    id: 'prod-002',
-    organizationId: 'org-demo-001',
-    title: 'Monolithic Travertine Stone Coffee Table',
-    slug: 'monolithic-travertine-stone-coffee-table',
-    description:
-      'Sculpted from raw Italian Roman travertine with unfilled honed textures. Each piece features distinct mineral veining and geometric column pedestal bases.',
-    price: 46000,
-    compareAtPrice: 52000,
-    currency: 'INR',
-    sku: 'AUR-FUR-008',
-    stockCount: 4,
-    lowStockThreshold: 5,
-    category: 'furniture',
-    status: 'active',
-    imageUrl: 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80',
-    tags: ['Limited Edition', 'Travertine', 'Living Room'],
-    featured: true,
-    weightKg: 42.0,
-    createdAt: 'Aug 14, 2026',
-    updatedAt: 'Aug 14, 2026',
-  },
-  {
-    id: 'prod-003',
-    organizationId: 'org-demo-001',
-    title: 'Kanso Bouclé Accent Lounge Chair',
-    slug: 'kanso-boucle-accent-lounge-chair',
-    description:
-      'Curved sculptural armchair upholstered in heavy-weight textured ivory wool bouclé with reinforced internal FSC-certified solid oak framing.',
-    price: 32000,
-    compareAtPrice: 35000,
-    currency: 'INR',
-    sku: 'AUR-FUR-012',
-    stockCount: 8,
-    lowStockThreshold: 3,
-    category: 'furniture',
-    status: 'active',
-    imageUrl: 'https://images.unsplash.com/photo-1580481077197-3c3b018fb630?auto=format&fit=crop&w=800&q=80',
-    tags: ['Bouclé', 'Lounge', 'Seating'],
-    featured: true,
-    weightKg: 18.0,
-    createdAt: 'Aug 10, 2026',
-    updatedAt: 'Aug 10, 2026',
-  },
-  {
-    id: 'prod-004',
-    organizationId: 'org-demo-001',
-    title: 'Hand-Knotted New Zealand Wool Area Rug (8x10)',
-    slug: 'hand-knotted-new-zealand-wool-area-rug',
-    description:
-      'Organic high-low relief pile rug woven with un-dyed organic New Zealand wool in subtle sand and oatmeal gradients.',
-    price: 28500,
-    compareAtPrice: 32000,
-    currency: 'INR',
-    sku: 'AUR-TXT-004',
-    stockCount: 2,
-    lowStockThreshold: 4,
-    category: 'textiles',
-    status: 'active',
-    imageUrl: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=800&q=80',
-    tags: ['Handmade', 'Rugs', 'Organic'],
-    featured: false,
-    weightKg: 14.2,
-    createdAt: 'Aug 05, 2026',
-    updatedAt: 'Aug 05, 2026',
-  },
-  {
-    id: 'prod-005',
-    organizationId: 'org-demo-001',
-    title: 'Cast Bronze Vessel & Incense Burner',
-    slug: 'cast-bronze-vessel-and-incense-burner',
-    description:
-      'Solid lost-wax cast bronze decorative centerpiece with natural blackened patina. Designed for aesthetic table centerpiece displays.',
-    price: 6800,
-    compareAtPrice: 7500,
-    currency: 'INR',
-    sku: 'AUR-DEC-019',
-    stockCount: 22,
-    lowStockThreshold: 5,
-    category: 'decor',
-    status: 'active',
-    imageUrl: 'https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&w=800&q=80',
-    tags: ['Bronze', 'Vase', 'Decor'],
-    featured: false,
-    weightKg: 2.1,
-    createdAt: 'Aug 01, 2026',
-    updatedAt: 'Aug 01, 2026',
-  },
-  {
-    id: 'prod-006',
-    organizationId: 'org-demo-001',
-    title: 'Ribbed Smoked Glass Table Pendant',
-    slug: 'ribbed-smoked-glass-table-pendant',
-    description:
-      'Fluted mouth-blown charcoal glass shade with machined knurled brass hardware and braided cord.',
-    price: 9400,
-    compareAtPrice: 11000,
-    currency: 'INR',
-    sku: 'AUR-LGT-007',
-    stockCount: 0,
-    lowStockThreshold: 3,
-    category: 'lighting',
-    status: 'out_of_stock',
-    imageUrl: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
-    tags: ['Lighting', 'Glass', 'Pendant'],
-    featured: false,
-    weightKg: 3.4,
-    createdAt: 'Jul 28, 2026',
-    updatedAt: 'Today, 08:30 AM',
-  },
-]
+import {
+  fetchCollection,
+  where,
+  orderBy,
+} from '@/lib/firebase/firestore'
+
+export const DEFAULT_PRODUCTS: ProductItem[] = []
 
 const STORAGE_KEY = 'store_products'
 
 export async function getProducts(organizationId?: string): Promise<ProductItem[]> {
-  return getStoredItem<ProductItem[]>(STORAGE_KEY, DEFAULT_PRODUCTS)
+  const orgKey = organizationId ? `${STORAGE_KEY}_${organizationId}` : STORAGE_KEY
+
+  if (organizationId) {
+    try {
+      const data = await fetchCollection<ProductItem>('products', [
+        where('organizationId', '==', organizationId),
+      ])
+      if (data && data.length > 0) {
+        setStoredItem(orgKey, data)
+        return data
+      }
+    } catch (err) {
+      console.warn('Firestore products fetch error:', err)
+    }
+  }
+
+  const stored = getStoredItem<ProductItem[]>(orgKey, [])
+  return stored || []
 }
 
 export async function createProduct(

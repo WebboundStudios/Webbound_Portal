@@ -8,10 +8,8 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
-  SlidersHorizontal,
 } from 'lucide-react'
 import type {
-  ProductCategory,
   ProductFilterCategory,
   ProductFilterStock,
 } from '../types/store.types'
@@ -53,8 +51,6 @@ export function ProductsHeader({
   stockFilter,
   onStockFilterChange,
   onAddNewProduct,
-  viewMode,
-  onViewModeChange,
 }: ProductsHeaderProps) {
   return (
     <div className="space-y-6">
@@ -62,14 +58,14 @@ export function ProductsHeader({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
               Products & Inventory
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent/20">
               {totalCount} Items
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Manage your store catalog, pricing, inventory stock levels, and product availability.
           </p>
         </div>
@@ -92,7 +88,7 @@ export function ProductsHeader({
           type="button"
           onClick={() => onStockFilterChange('all')}
           className={cn(
-            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer',
+            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer shadow-2xs',
             stockFilter === 'all'
               ? 'bg-surface-raised border-accent ring-1 ring-accent/30'
               : 'bg-surface border-border hover:border-border-strong'
@@ -102,14 +98,14 @@ export function ProductsHeader({
             <span>Total Catalog</span>
             <Package className="w-3.5 h-3.5 text-accent" />
           </div>
-          <p className="text-lg font-bold text-text-primary">{totalCount}</p>
+          <p className="text-lg font-bold text-text-primary font-mono">{totalCount}</p>
         </button>
 
         <button
           type="button"
           onClick={() => onStockFilterChange('in_stock')}
           className={cn(
-            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer',
+            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer shadow-2xs',
             stockFilter === 'in_stock'
               ? 'bg-surface-raised border-success ring-1 ring-success/30'
               : 'bg-surface border-border hover:border-border-strong'
@@ -119,14 +115,14 @@ export function ProductsHeader({
             <span>In Stock</span>
             <CheckCircle2 className="w-3.5 h-3.5 text-success" />
           </div>
-          <p className="text-lg font-bold text-success">{inStockCount}</p>
+          <p className="text-lg font-bold text-success font-mono">{inStockCount}</p>
         </button>
 
         <button
           type="button"
           onClick={() => onStockFilterChange('low_stock')}
           className={cn(
-            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer',
+            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer shadow-2xs',
             stockFilter === 'low_stock'
               ? 'bg-surface-raised border-warning ring-1 ring-warning/30'
               : 'bg-surface border-border hover:border-border-strong'
@@ -136,14 +132,14 @@ export function ProductsHeader({
             <span>Low Stock (≤5)</span>
             <AlertCircle className="w-3.5 h-3.5 text-warning" />
           </div>
-          <p className="text-lg font-bold text-warning">{lowStockCount}</p>
+          <p className="text-lg font-bold text-warning font-mono">{lowStockCount}</p>
         </button>
 
         <button
           type="button"
           onClick={() => onStockFilterChange('out_of_stock')}
           className={cn(
-            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer',
+            'p-3.5 rounded-2xl border text-left transition-all cursor-pointer shadow-2xs',
             stockFilter === 'out_of_stock'
               ? 'bg-surface-raised border-error ring-1 ring-error/30'
               : 'bg-surface border-border hover:border-border-strong'
@@ -153,7 +149,7 @@ export function ProductsHeader({
             <span>Out of Stock</span>
             <XCircle className="w-3.5 h-3.5 text-error" />
           </div>
-          <p className="text-lg font-bold text-error">{outOfStockCount}</p>
+          <p className="text-lg font-bold text-error font-mono">{outOfStockCount}</p>
         </button>
       </div>
 
@@ -167,7 +163,7 @@ export function ProductsHeader({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by product name, SKU, or tag..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder-text-placeholder focus:outline-none focus:border-accent transition-colors min-h-[38px]"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors min-h-[38px]"
           />
         </div>
 

@@ -14,6 +14,8 @@ import { useClientExperience } from '@/features/experience/hooks/useClientExperi
 import { useDashboard } from '@/features/dashboard/hooks/useDashboard'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { Globe, MessageSquarePlus, MessageSquare, Sparkles } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { usePortalTour } from '@/features/tour/hooks/usePortalTour'
 import { APP_ROUTES } from '@/constants/routes'
 
 export default function DashboardHomePage() {
@@ -39,6 +41,33 @@ export default function DashboardHomePage() {
     submitFeedback,
   } = useClientExperience()
 
+  const searchParams = useSearchParams()
+  const { hasSeenTour, startTour } = usePortalTour()
+
+  // Tour Auto-Trigger for first-time login or ?tour=true retake
+  useEffect(() => {
+    if (!mounted || !data) return
+
+    const forceTour = searchParams.get('tour') === 'true'
+
+    if (forceTour) {
+      const timer = setTimeout(() => {
+        startTour(true)
+        if (typeof window !== 'undefined' && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname)
+        }
+      }, 600)
+      return () => clearTimeout(timer)
+    }
+
+    if (!hasSeenTour) {
+      const timer = setTimeout(() => {
+        startTour()
+      }, 1000)
+      return () => clearTimeout(timer)
+    }
+  }, [mounted, data, hasSeenTour, searchParams, startTour])
+
   const displayName = mounted
     ? user?.displayName ||
       firebaseUser?.displayName ||
@@ -49,8 +78,8 @@ export default function DashboardHomePage() {
   if (isError) {
     return (
       <div className="p-8 rounded-2xl bg-surface border border-rose-500/20 text-center space-y-4">
-        <p className="text-sm font-bold text-white">Unable to fetch dashboard workspace</p>
-        <p className="text-xs text-zinc-400">
+        <p className="text-sm font-bold text-text-primary">Unable to fetch dashboard workspace</p>
+        <p className="text-xs text-text-secondary">
           An error occurred while loading your site dashboard.
         </p>
         <button
@@ -114,9 +143,11 @@ export default function DashboardHomePage() {
       </ErrorBoundary>
 
       {/* 4 Core Metrics Cards */}
-      <ErrorBoundary fallbackTitle="Unable to load overview metrics">
-        <DashboardOverviewCards metrics={data.metrics} />
-      </ErrorBoundary>
+      <div data-tour="overview-cards">
+        <ErrorBoundary fallbackTitle="Unable to load overview metrics">
+          <DashboardOverviewCards metrics={data.metrics} />
+        </ErrorBoundary>
+      </div>
 
       {/* 2-Column Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -129,9 +160,11 @@ export default function DashboardHomePage() {
 
         {/* Right Column: Quick Actions & Help (1 col) */}
         <div className="space-y-6">
-          <QuickActions />
+          <div data-tour="quick-actions">
+            <QuickActions />
+          </div>
 
-          {/* Direct Webbound Support Help Card */}
+          {/* Direct Support Help Card */}
           <div className="p-5 rounded-2xl bg-gradient-to-br from-surface to-surface-raised border border-border space-y-3 shadow-sm">
             <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
               <Globe className="w-4 h-4" />
@@ -142,7 +175,7 @@ export default function DashboardHomePage() {
                 Need website adjustments?
               </h4>
               <p className="text-[11px] text-text-secondary leading-relaxed">
-                Your dedicated Webbound manager is available to implement updates, troubleshoot issues, or assist with content.
+                Your dedicated account manager is available to implement updates, troubleshoot issues, or assist with content.
               </p>
             </div>
 
@@ -150,7 +183,7 @@ export default function DashboardHomePage() {
               href={APP_ROUTES.SUPPORT}
               className="inline-flex items-center justify-center w-full py-2 rounded-xl bg-surface-overlay hover:bg-border text-xs font-medium text-text-primary border border-border/80 transition-colors min-h-[36px]"
             >
-              Contact Webbound Support
+              Contact Support
             </Link>
           </div>
         </div>

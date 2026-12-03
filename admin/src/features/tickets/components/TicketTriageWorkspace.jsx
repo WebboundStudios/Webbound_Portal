@@ -77,10 +77,10 @@ export function TicketTriageWorkspace({
   }
 
   const assignees = [
-    { name: 'Alex Mercer', email: 'support@webbound.in', role: 'Support Lead' },
-    { name: 'Simerdeep Singh', email: 'admin@webbound.in', role: 'Super Admin' },
-    { name: 'Elena Vance', email: 'content@webbound.in', role: 'Content Lead' },
-    { name: 'Marcus Vance', email: 'billing@webbound.in', role: 'Billing Ops' },
+    { name: 'Alex Mercer', email: 'support@example.com', role: 'Support Lead' },
+    { name: 'Simerdeep Singh', email: 'admin@example.com', role: 'Super Admin' },
+    { name: 'Elena Vance', email: 'content@example.com', role: 'Content Lead' },
+    { name: 'Marcus Vance', email: 'billing@example.com', role: 'Billing Ops' },
     { name: 'Unassigned', email: '', role: 'Queue' },
   ]
 
@@ -176,7 +176,7 @@ export function TicketTriageWorkspace({
                                       : 'bg-surface-overlay text-text-secondary border border-border'
                                   }`}
                                 >
-                                  {isNote ? '🔒' : msg.senderName ? msg.senderName.slice(0, 2).toUpperCase() : 'US'}
+                                  {isNote ? <Lock className="w-3 h-3 text-warning" /> : msg.senderName ? msg.senderName.slice(0, 2).toUpperCase() : 'US'}
                                 </AvatarFallback>
                               </Avatar>
                             </MessageAvatar>
@@ -197,7 +197,7 @@ export function TicketTriageWorkspace({
                                 ) : isStaff ? (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-accent-subtle text-accent border border-accent/30 font-medium">
                                     <Shield className="w-2.5 h-2.5" />
-                                    Webbound Staff
+                                    Staff
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-surface-overlay text-text-tertiary border border-border">
@@ -235,8 +235,9 @@ export function TicketTriageWorkspace({
 
                               {/* Footer indicator if internal note */}
                               {isNote && (
-                                <MessageFooter className="text-[10px] text-warning font-mono italic">
-                                  🔒 Hidden from client portal view
+                                <MessageFooter className="text-[10px] text-warning font-mono italic flex items-center gap-1">
+                                  <Lock className="w-3 h-3" />
+                                  <span>Hidden from client portal view</span>
                                 </MessageFooter>
                               )}
                             </MessageContent>
@@ -350,8 +351,18 @@ export function TicketTriageWorkspace({
               />
 
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-text-tertiary font-mono">
-                  {activeTab === 'note' ? '🔒 Visible only to Webbound staff' : '🌐 Sent directly to client'}
+                <span className="text-[11px] text-text-tertiary font-mono flex items-center gap-1">
+                  {activeTab === 'note' ? (
+                    <>
+                      <Lock className="w-3 h-3 text-warning" />
+                      <span>Visible only to staff</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3 h-3 text-accent" />
+                      <span>Sent directly to client</span>
+                    </>
+                  )}
                 </span>
 
                 <Button

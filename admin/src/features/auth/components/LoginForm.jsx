@@ -65,7 +65,7 @@ export function LoginForm() {
           <label className="text-xs font-medium text-text-secondary">Administrative Email</label>
           <Input
             type="email"
-            placeholder="admin@webbound.in"
+            placeholder="admin@company.com"
             autoComplete="email"
             {...register('email')}
             className="bg-surface"
@@ -132,49 +132,45 @@ export function LoginForm() {
         <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
-            onClick={() => fillDemoCredentials('admin@webbound.in')}
+            onClick={() => fillDemoCredentials('admin@example.com')}
             className="p-2 rounded-xl bg-surface-overlay/50 hover:bg-surface-overlay border border-border text-left transition-colors flex items-center gap-2 group cursor-pointer"
           >
             <Shield className="w-3.5 h-3.5 text-accent group-hover:scale-110 transition-transform" />
             <div>
               <p className="text-[11px] font-semibold text-text-primary leading-none">Super Admin</p>
-              <p className="text-[10px] text-text-tertiary font-mono mt-0.5">admin@webbound.in</p>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => fillDemoCredentials('support@webbound.in')}
+            onClick={() => fillDemoCredentials('support@example.com')}
             className="p-2 rounded-xl bg-surface-overlay/50 hover:bg-surface-overlay border border-border text-left transition-colors flex items-center gap-2 group cursor-pointer"
           >
             <Headphones className="w-3.5 h-3.5 text-success group-hover:scale-110 transition-transform" />
             <div>
               <p className="text-[11px] font-semibold text-text-primary leading-none">Support Lead</p>
-              <p className="text-[10px] text-text-tertiary font-mono mt-0.5">support@webbound.in</p>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => fillDemoCredentials('content@webbound.in')}
+            onClick={() => fillDemoCredentials('content@example.com')}
             className="p-2 rounded-xl bg-surface-overlay/50 hover:bg-surface-overlay border border-border text-left transition-colors flex items-center gap-2 group cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5 text-info group-hover:scale-110 transition-transform" />
             <div>
               <p className="text-[11px] font-semibold text-text-primary leading-none">Content Lead</p>
-              <p className="text-[10px] text-text-tertiary font-mono mt-0.5">content@webbound.in</p>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => fillDemoCredentials('billing@webbound.in')}
+            onClick={() => fillDemoCredentials('billing@example.com')}
             className="p-2 rounded-xl bg-surface-overlay/50 hover:bg-surface-overlay border border-border text-left transition-colors flex items-center gap-2 group cursor-pointer"
           >
             <CreditCard className="w-3.5 h-3.5 text-warning group-hover:scale-110 transition-transform" />
             <div>
               <p className="text-[11px] font-semibold text-text-primary leading-none">Billing Ops</p>
-              <p className="text-[10px] text-text-tertiary font-mono mt-0.5">billing@webbound.in</p>
             </div>
           </button>
         </div>

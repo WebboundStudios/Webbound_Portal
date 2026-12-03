@@ -1,3 +1,4 @@
+import { fetchCollection } from '@/lib/firebase/firestore'
 import type {
   VideoGuideItem,
   HelpArticleItem,
@@ -41,7 +42,7 @@ export const DEFAULT_VIDEO_GUIDES: VideoGuideItem[] = [
     id: 'vid-4',
     title: 'How to Submit Service Requests & Track Ticket Progress',
     description:
-      'How to request layout changes, report bugs, attach specifications, and communicate directly with Webbound developers.',
+      'How to request layout changes, report bugs, attach specifications, and communicate directly with the development team.',
     duration: '3m 10s',
     category: 'support',
     thumbnailUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
@@ -119,7 +120,7 @@ export const DEFAULT_FAQS: FaqItem[] = [
   },
   {
     id: 'faq-3',
-    question: 'How does Webbound calculate Core Web Vitals and SEO scores?',
+    question: 'How are Core Web Vitals and SEO scores calculated?',
     answer:
       'We run automated continuous Google Lighthouse audits measuring Largest Contentful Paint (LCP), First Input Delay (FID), and Cumulative Layout Shift (CLS) from real-world Chrome user experiences.',
     category: 'analytics',
@@ -141,9 +142,53 @@ export const DEFAULT_FAQS: FaqItem[] = [
 ]
 
 export async function getHelpCenterData(): Promise<HelpCenterSummary> {
+  let articles = DEFAULT_ARTICLES
+  let videoGuides = DEFAULT_VIDEO_GUIDES
+
+  try {
+    const rawArticles = await fetchCollection<any>('help_articles', [])
+    if (rawArticles && rawArticles.length > 0) {
+      const published = rawArticles.filter((a) => a.status === 'published' || !a.status)
+      if (published.length > 0) {
+        articles = published.map((a) => ({
+          id: a.id,
+          title: a.title,
+          category: a.categoryName?.toLowerCase().includes('content')
+            ? 'content'
+            : a.categoryName?.toLowerCase().includes('analytics')
+            ? 'analytics'
+            : a.categoryName?.toLowerCase().includes('lead')
+            ? 'leads'
+            : a.categoryName?.toLowerCase().includes('bill')
+            ? 'billing'
+            : 'support',
+          readTime: '3 min read',
+          summary: a.excerpt || a.summary || a.title,
+          steps: a.content ? a.content.split('\n').filter((l: string) => l.trim().length > 0) : [],
+          tips: a.tags ? [`Tags: ${a.tags.join(', ')}`] : [],
+        }))
+
+        const videos = published.filter((a) => a.videoUrl && a.videoUrl.trim().length > 0)
+        if (videos.length > 0) {
+          videoGuides = videos.map((v) => ({
+            id: `vid-${v.id}`,
+            title: v.title,
+            description: v.excerpt || v.title,
+            duration: v.videoDuration || '3m 30s',
+            category: 'content',
+            thumbnailUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
+            views: v.viewsCount || 50,
+          }))
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('Failed to fetch articles from Firestore:', e)
+  }
+
   return {
-    videoGuides: DEFAULT_VIDEO_GUIDES,
-    articles: DEFAULT_ARTICLES,
+    videoGuides,
+    articles,
     faqs: DEFAULT_FAQS,
   }
 }

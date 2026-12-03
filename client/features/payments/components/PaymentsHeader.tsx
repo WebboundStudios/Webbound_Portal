@@ -31,7 +31,7 @@ export function PaymentsHeader({
           </span>
         </div>
         <p className="text-xs text-text-secondary">
-          Manage your active Webbound retainer plan, download GST-compliant tax invoices, and review payment methods.
+          Manage your active service plan, download GST-compliant tax invoices, and review payment methods.
         </p>
       </div>
 

@@ -6,8 +6,6 @@ import {
   Download,
   Search,
   Clock,
-  Truck,
-  CheckCircle2,
   DollarSign,
   TrendingUp,
 } from 'lucide-react'
@@ -50,14 +48,14 @@ export function OrdersHeader({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
               Orders & Fulfillment
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent/20">
               {totalCount} Total Orders
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Track customer orders, inspect delivery addresses, process fulfillments, and manage carrier tracking.
           </p>
         </div>
@@ -66,9 +64,9 @@ export function OrdersHeader({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer min-h-[38px]"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-overlay border border-border text-xs font-semibold text-text-primary hover:border-border-strong transition-colors cursor-pointer min-h-[38px] shadow-2xs"
           >
-            <Download className="w-4 h-4 text-zinc-400" />
+            <Download className="w-4 h-4 text-text-tertiary" />
             <span>Export Orders CSV</span>
           </button>
         </div>
@@ -77,56 +75,56 @@ export function OrdersHeader({
       {/* 4 Summary Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Revenue */}
-        <div className="p-5 rounded-2xl bg-[#18181b] border border-zinc-800/80 space-y-2">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
             <span>Total Store Revenue</span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-xl bg-success-subtle border border-success/20 text-success flex items-center justify-center">
               <DollarSign className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-xl font-bold text-white">{stats.formattedRevenue}</p>
-          <p className="text-[11px] text-emerald-400 font-medium">
+          <p className="text-xl font-bold text-text-primary font-mono">{stats.formattedRevenue}</p>
+          <p className="text-[11px] text-success font-medium">
             {stats.revenueChange}
           </p>
         </div>
 
         {/* Total Orders */}
-        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2">
+        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2 shadow-xs">
           <div className="flex items-center justify-between text-xs text-text-secondary">
             <span>Total Orders</span>
             <div className="w-7 h-7 rounded-xl bg-accent-subtle border border-accent/20 text-accent flex items-center justify-center">
               <ShoppingBag className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-xl font-bold text-text-primary">{stats.totalOrders}</p>
+          <p className="text-xl font-bold text-text-primary font-mono">{stats.totalOrders}</p>
           <p className="text-[11px] text-accent font-medium">
             {stats.ordersChange}
           </p>
         </div>
 
         {/* Average Order Value (AOV) */}
-        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2">
+        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2 shadow-xs">
           <div className="flex items-center justify-between text-xs text-text-secondary">
             <span>Average Order Value</span>
             <div className="w-7 h-7 rounded-xl bg-info-subtle border border-info/20 text-info flex items-center justify-center">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-xl font-bold text-text-primary">{stats.formattedAOV}</p>
+          <p className="text-xl font-bold text-text-primary font-mono">{stats.formattedAOV}</p>
           <p className="text-[11px] text-info font-medium">
             {stats.aovChange}
           </p>
         </div>
 
         {/* Pending Fulfillment */}
-        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2">
+        <div className="p-5 rounded-2xl bg-surface-raised border border-border space-y-2 shadow-xs">
           <div className="flex items-center justify-between text-xs text-text-secondary">
             <span>Pending Fulfillment</span>
             <div className="w-7 h-7 rounded-xl bg-warning-subtle border border-warning/20 text-warning flex items-center justify-center">
               <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-xl font-bold text-warning">
+          <p className="text-xl font-bold text-warning font-mono">
             {stats.pendingFulfillmentCount} Orders
           </p>
           <p className="text-[11px] text-text-tertiary font-medium">
@@ -145,7 +143,7 @@ export function OrdersHeader({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by order #, customer name, email, or city..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder-text-placeholder focus:outline-none focus:border-accent transition-colors min-h-[38px]"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors min-h-[38px]"
           />
         </div>
 

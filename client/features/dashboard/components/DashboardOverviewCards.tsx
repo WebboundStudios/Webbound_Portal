@@ -23,18 +23,6 @@ const ICON_MAP = {
   Package,
 }
 
-// Per-card tint pairings: tint bg, icon color, border accent
-const CARD_THEMES: Record<number, {
-  tintClass: string
-  iconColor: string
-  borderHover: string
-}> = {
-  0: { tintClass: 'bg-tint-indigo', iconColor: 'text-accent',  borderHover: 'hover:border-accent/30'  },
-  1: { tintClass: 'bg-tint-emerald', iconColor: 'text-success', borderHover: 'hover:border-success/30' },
-  2: { tintClass: 'bg-tint-amber',   iconColor: 'text-warning', borderHover: 'hover:border-warning/30' },
-  3: { tintClass: 'bg-tint-sky',     iconColor: 'text-info',    borderHover: 'hover:border-info/30'    },
-}
-
 interface DashboardOverviewCardsProps {
   metrics: DashboardMetric[]
 }
@@ -42,10 +30,9 @@ interface DashboardOverviewCardsProps {
 export function DashboardOverviewCards({ metrics }: DashboardOverviewCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {metrics.map((metric, idx) => {
+      {metrics.map((metric) => {
         const Icon = ICON_MAP[metric.icon as keyof typeof ICON_MAP] || Users
         const isPositive = metric.change?.positive ?? true
-        const theme = CARD_THEMES[idx % 4]
 
         return (
           <div
@@ -54,41 +41,34 @@ export function DashboardOverviewCards({ metrics }: DashboardOverviewCardsProps)
               'group relative p-5 rounded-2xl',
               'bg-surface-raised border border-border',
               'hover:border-border-strong',
-              theme.borderHover,
               'transition-all duration-200 hover:-translate-y-0.5',
-              'shadow-sm hover:shadow-md',
+              'shadow-xs hover:shadow-sm',
               'flex flex-col justify-between gap-4',
               'overflow-hidden'
             )}
           >
-            {/* Tinted corner accent */}
-            <div className={cn(
-              'absolute top-0 right-0 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-50',
-              theme.tintClass
-            )} />
-
             {/* Top row: Label & Icon */}
             <div className="relative flex items-center justify-between">
-              <span className="text-xs font-medium text-text-secondary">
+              <span className="text-xs font-semibold text-text-secondary">
                 {metric.label}
               </span>
               <div className={cn(
                 'w-9 h-9 rounded-xl flex items-center justify-center',
-                theme.tintClass,
-                'border border-border',
-                'group-hover:scale-105 transition-transform duration-200'
+                'bg-surface-overlay border border-border text-text-secondary',
+                'group-hover:border-primary/30 group-hover:text-primary',
+                'transition-colors duration-200'
               )}>
-                <Icon className={cn('w-4 h-4', theme.iconColor)} />
+                <Icon className="w-4 h-4" />
               </div>
             </div>
 
             {/* Value */}
             <div className="relative">
-              <p className="text-2xl font-bold text-text-primary tracking-tight leading-none">
+              <p className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-text-primary leading-none tabular-nums">
                 {metric.value}
               </p>
               {metric.description && !metric.change && (
-                <p className="text-[11px] text-text-tertiary mt-1">{metric.description}</p>
+                <p className="text-[11px] text-text-tertiary mt-1.5">{metric.description}</p>
               )}
             </div>
 

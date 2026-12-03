@@ -10,6 +10,7 @@ import {
   setStoredItem,
   updateStoredList,
 } from '@/lib/storage/client-storage'
+import { fetchActiveBroadcasts } from '@/features/broadcast/services/broadcast.service'
 import type {
   NotificationItem,
   NotificationPreferencesState,
@@ -31,7 +32,7 @@ export const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif-002',
     organizationId: 'org-demo-001',
     title: 'Engineer Response on Ticket #WB-1082',
-    message: 'Aryan (Webbound): "Hero video compressed to AVIF/WebM and deployed to staging preview for sign-off."',
+    message: 'Aryan: "Hero video compressed to AVIF/WebM and deployed to staging preview for sign-off."',
     category: 'support',
     read: false,
     createdAt: '1 hour ago',
@@ -84,31 +85,36 @@ export const DEFAULT_PREFERENCES: NotificationPreferencesState = {
 const STORAGE_KEY = 'notifications'
 
 /**
- * Fetch all notifications for the organization.
+ * Fetch all notifications for the organization, including active system broadcasts.
  * Synchronizes with client storage across refreshes.
  */
 export async function getNotifications(
   organizationId?: string
 ): Promise<NotificationItem[]> {
   const stored = getStoredItem<NotificationItem[]>(STORAGE_KEY, DEFAULT_NOTIFICATIONS)
-
-  if (!organizationId || organizationId === 'org-demo-001') {
-    return stored
-  }
+  let items = [...stored]
 
   try {
-    const data = await fetchCollection<NotificationItem>('notifications', [
-      where('organizationId', '==', organizationId),
-      orderBy('createdAt', 'desc'),
-    ])
-    if (data && data.length > 0) {
-      setStoredItem(STORAGE_KEY, data)
-      return data
-    }
-    return stored
+    const activeBroadcasts = await fetchActiveBroadcasts(organizationId)
+    const broadcastNotifs: NotificationItem[] = activeBroadcasts.map((bc) => ({
+      id: `bc-notif-${bc.id}`,
+      organizationId: organizationId || 'org-demo-001',
+      title: bc.title,
+      message: bc.message,
+      category: 'system',
+      read: false,
+      createdAt: 'Active Announcement',
+      actionUrl: bc.ctaUrl || '/dashboard',
+      actionLabel: bc.ctaLabel || 'View Details',
+    }))
+
+    const nonBroadcastStored = items.filter((n) => !n.id.startsWith('bc-notif-'))
+    items = [...broadcastNotifs, ...nonBroadcastStored]
   } catch (err) {
-    return stored
+    console.warn('Failed to load broadcast notifications:', err)
   }
+
+  return items
 }
 
 /**

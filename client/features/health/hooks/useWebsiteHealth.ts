@@ -18,6 +18,7 @@ export function useWebsiteHealth() {
   const healthQuery = useQuery<WebsiteHealthSummary>({
     queryKey: ['websiteHealth', user?.organizationId || 'default'],
     queryFn: () => getWebsiteHealth(user?.organizationId),
+    initialData: DEFAULT_HEALTH_SUMMARY,
     staleTime: 60 * 1000,
   })
 

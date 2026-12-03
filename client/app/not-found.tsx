@@ -1,6 +1,5 @@
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowLeft, HelpCircle, LifeBuoy } from 'lucide-react'
 import { APP_ROUTES } from '@/constants/routes'
 
@@ -11,30 +10,16 @@ export default function GlobalNotFound() {
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 max-w-lg space-y-6">
-        {/* Brand Badge */}
+        {/* Portal Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border text-xs font-semibold text-text-secondary">
-          <div className="relative w-4 h-4 rounded-md overflow-hidden">
-            <Image
-              src="/android-chrome-512x512.png"
-              alt="Webbound"
-              width={16}
-              height={16}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <span>Webbound Portal</span>
+          <HelpCircle className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span>Client Portal</span>
         </div>
 
         {/* 404 Visual Icon */}
         <div className="relative mx-auto w-20 h-20 rounded-3xl bg-surface border border-border flex items-center justify-center shadow-2xl overflow-hidden p-3.5">
           <div className="absolute inset-0 bg-accent/10 rounded-3xl blur-xl" />
-          <Image
-            src="/android-chrome-512x512.png"
-            alt="Webbound Logo"
-            width={64}
-            height={64}
-            className="w-full h-full object-cover relative z-10"
-          />
+          <HelpCircle className="w-10 h-10 text-accent relative z-10" aria-hidden="true" />
         </div>
 
         {/* Heading & description */}
@@ -75,10 +60,6 @@ export default function GlobalNotFound() {
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="absolute bottom-6 text-[11px] text-zinc-600">
-        &copy; {new Date().getFullYear()} Webbound Management. All rights reserved.
-      </div>
     </div>
   )
 }

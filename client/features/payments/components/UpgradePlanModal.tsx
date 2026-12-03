@@ -60,7 +60,7 @@ export function UpgradePlanModal({
       isCurrent: true,
       features: [
         'Unlimited Architectural Project Uploads',
-        'Dedicated Webbound Engineering Lead',
+        'Dedicated Engineering Lead',
         '45-Min Priority SLA Response',
         'Core Web Vitals & SEO Monitoring',
         'Direct WhatsApp & Lead Routing Pipeline',
@@ -103,7 +103,7 @@ export function UpgradePlanModal({
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-accent" />
               <span className="text-xs font-bold uppercase tracking-wider text-accent">
-                Webbound Partnership Tiers
+                Service Plans
               </span>
             </div>
             <h2 id="upgrade-plan-title" className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
@@ -172,7 +172,7 @@ export function UpgradePlanModal({
                   </button>
                 ) : (
                   <a
-                    href="mailto:support@webbound.in?subject=Requesting Plan Upgrade"
+                    href="/support"
                     className="block w-full py-2 rounded-xl bg-primary hover:bg-accent-hover text-primary-foreground text-xs font-semibold text-center border border-border transition-colors min-h-[38px] flex items-center justify-center shadow-sm"
                   >
                     Request Switch
@@ -211,7 +211,7 @@ export function UpgradePlanModal({
                 </div>
 
                 <a
-                  href="mailto:support@webbound.in?subject=Requesting Add-on Activation"
+                  href="/support"
                   className="inline-flex items-center justify-center gap-1 py-1.5 rounded-lg bg-surface-overlay hover:bg-primary text-text-secondary hover:text-primary-foreground text-[11px] font-semibold border border-border transition-colors text-center min-h-[32px]"
                 >
                   <span>Activate Add-on</span>

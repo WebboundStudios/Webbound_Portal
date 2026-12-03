@@ -17,7 +17,7 @@ export const DEFAULT_PLAN: SubscriptionPlan = {
   nextBillingDate: 'Sep 01, 2026',
   includedFeatures: [
     'Unlimited Content & Architectural Project Uploads',
-    'Dedicated Webbound Engineering Lead & 45-Min Priority SLA',
+    'Dedicated Engineering Lead & 45-Min Priority SLA',
     'Global 285+ Edge CDN with 99.98% Guaranteed Uptime',
     'Automated Daily Cloud Backups & Instant Rollback',
     'Continuous Google Core Web Vitals & Technical SEO Monitoring',
@@ -38,64 +38,7 @@ export const DEFAULT_PAYMENT_METHOD: PaymentMethodInfo = {
   billingAddress: '402, DLF Horizon Tower, Golf Course Road, Sector 43, Gurgaon, HR 122002',
 }
 
-export const DEFAULT_INVOICES: InvoiceItem[] = [
-  {
-    id: 'inv-001',
-    invoiceNumber: 'WB-INV-2026-08',
-    organizationId: 'org-demo-001',
-    amountFormatted: '₹49,000',
-    amount: 49000,
-    currency: 'INR',
-    status: 'paid',
-    periodStart: 'Aug 01, 2026',
-    periodEnd: 'Aug 31, 2026',
-    issuedAt: 'Aug 01, 2026',
-    paidAt: 'Aug 01, 2026',
-    description: 'Monthly Webbound Studio Retainer & Infrastructure Hosting (August 2026)',
-  },
-  {
-    id: 'inv-002',
-    invoiceNumber: 'WB-INV-2026-07',
-    organizationId: 'org-demo-001',
-    amountFormatted: '₹49,000',
-    amount: 49000,
-    currency: 'INR',
-    status: 'paid',
-    periodStart: 'Jul 01, 2026',
-    periodEnd: 'Jul 31, 2026',
-    issuedAt: 'Jul 01, 2026',
-    paidAt: 'Jul 01, 2026',
-    description: 'Monthly Webbound Studio Retainer & Infrastructure Hosting (July 2026)',
-  },
-  {
-    id: 'inv-003',
-    invoiceNumber: 'WB-INV-2026-06',
-    organizationId: 'org-demo-001',
-    amountFormatted: '₹49,000',
-    amount: 49000,
-    currency: 'INR',
-    status: 'paid',
-    periodStart: 'Jun 01, 2026',
-    periodEnd: 'Jun 30, 2026',
-    issuedAt: 'Jun 01, 2026',
-    paidAt: 'Jun 01, 2026',
-    description: 'Monthly Webbound Studio Retainer & Infrastructure Hosting (June 2026)',
-  },
-  {
-    id: 'inv-004',
-    invoiceNumber: 'WB-INV-2026-05',
-    organizationId: 'org-demo-001',
-    amountFormatted: '₹1,25,000',
-    amount: 125000,
-    currency: 'INR',
-    status: 'paid',
-    periodStart: 'May 01, 2026',
-    periodEnd: 'May 31, 2026',
-    issuedAt: 'May 01, 2026',
-    paidAt: 'May 01, 2026',
-    description: 'Initial Website Redesign Kickoff, Custom Architecture CMS Build & Production Launch',
-  },
-]
+export const DEFAULT_INVOICES: InvoiceItem[] = []
 
 export const ADDON_PACKAGES: AddonPackage[] = [
   {
@@ -121,13 +64,13 @@ export const ADDON_PACKAGES: AddonPackage[] = [
   },
 ]
 
-export function computeBillingStats(invoices: InvoiceItem[]): BillingSummaryStats {
-  const totalInvoiced = invoices.reduce((acc, inv) => acc + inv.amount, 0)
+export function computeBillingStats(invoices: InvoiceItem[], monthlyRate = 2999): BillingSummaryStats {
+  const totalInvoiced = invoices.reduce((acc, inv) => acc + (inv.amount || 0), 0)
 
   return {
-    monthlyRetainer: '₹49,000 / mo',
-    totalInvoicedYtd: `₹${(totalInvoiced / 100000).toFixed(2)} Lakhs`,
-    nextBillingDate: 'Sep 01, 2026',
+    monthlyRetainer: `₹${monthlyRate.toLocaleString('en-IN')} / mo`,
+    totalInvoicedYtd: totalInvoiced > 0 ? `₹${(totalInvoiced / 100000).toFixed(2)} Lakhs` : '₹0.00',
+    nextBillingDate: 'Next billing cycle',
     accountStanding: 'Good Standing',
   }
 }
@@ -141,11 +84,70 @@ export async function getBillingData(organizationId?: string): Promise<{
   invoices: InvoiceItem[]
   stats: BillingSummaryStats
 }> {
+  let orgPlan = DEFAULT_PLAN
+  let invoices: InvoiceItem[] = []
+
+  if (organizationId) {
+    try {
+      const orgDoc = await fetchDoc<{
+        name?: string
+        plan?: string
+        monthlyRate?: number
+        billingCycle?: string
+      }>('organizations', organizationId)
+
+      if (orgDoc) {
+        const rate = orgDoc.monthlyRate || 2999
+        orgPlan = {
+          id: `plan-${organizationId}`,
+          name: `${orgDoc.name || 'Client'} (${(orgDoc.plan || 'Standard').toUpperCase()} Plan)`,
+          tier: (orgDoc.plan as 'standard' | 'growth' | 'enterprise') || 'growth',
+          priceFormatted: `₹${rate.toLocaleString('en-IN')} / ${orgDoc.billingCycle || 'month'}`,
+          billingPeriod: (orgDoc.billingCycle as 'monthly' | 'annual') || 'monthly',
+          status: 'active',
+          nextBillingDate: 'Next Billing Cycle',
+          includedFeatures: [
+            'Dedicated Engineering SLA',
+            'Global Edge CDN with 99.98% Uptime',
+            'Automated Daily Cloud Backups',
+            'Core Web Vitals & SEO Monitoring',
+          ],
+        }
+      }
+    } catch (e) {
+      console.warn('Org billing fetch error:', e)
+    }
+
+    try {
+      const rawInvoices = await fetchCollection<any>('invoices', [])
+      if (rawInvoices && rawInvoices.length > 0) {
+        invoices = rawInvoices
+          .filter((inv) => inv.orgId === organizationId || inv.organizationId === organizationId)
+          .map((inv) => ({
+            id: inv.id,
+            invoiceNumber: inv.invoiceNumber || inv.id,
+            organizationId: inv.orgId || organizationId,
+            amount: inv.totalAmount || inv.amount || 0,
+            amountFormatted: `₹${(inv.totalAmount || inv.amount || 0).toLocaleString('en-IN')}`,
+            currency: 'INR',
+            status: inv.status || 'paid',
+            periodStart: inv.issueDate || 'Current Month',
+            periodEnd: inv.dueDate || 'Current Month',
+            issuedAt: inv.issueDate || inv.createdAt || 'Recent',
+            paidAt: inv.paidAt || null,
+            description: inv.notes || inv.description || 'Service Retainer & Managed Infrastructure',
+          }))
+      }
+    } catch (e) {
+      console.warn('Invoices fetch error:', e)
+    }
+  }
+
   return {
-    plan: DEFAULT_PLAN,
+    plan: orgPlan,
     paymentMethod: DEFAULT_PAYMENT_METHOD,
-    invoices: DEFAULT_INVOICES,
-    stats: computeBillingStats(DEFAULT_INVOICES),
+    invoices,
+    stats: computeBillingStats(invoices, orgPlan.tier === 'enterprise' ? 5999 : 2999),
   }
 }
 
@@ -154,7 +156,7 @@ export async function getBillingData(organizationId?: string): Promise<{
  */
 export function downloadInvoicePdf(invoice: InvoiceItem): void {
   const content = `
-WEBBOUND TECHNOLOGIES PVT LTD
+SERVICE PROVIDER
 TAX INVOICE
 ==============================================
 Invoice Number: ${invoice.invoiceNumber}
@@ -174,7 +176,7 @@ Amount: ${invoice.amountFormatted} (Inclusive of 18% GST)
 Payment Mode: Visa Corporate (Ending 4242)
 Transaction Reference: TXN-${Math.floor(10000000 + Math.random() * 90000000)}
 ==============================================
-Thank you for partnering with Webbound.
+Thank you for your partnership.
   `
 
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' })

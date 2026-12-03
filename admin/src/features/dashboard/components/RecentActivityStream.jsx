@@ -6,57 +6,11 @@ import {
   CheckCircle2,
   Radio,
   Clock,
+  Activity,
 } from 'lucide-react'
 
-export function RecentActivityStream({ activities }) {
-  const defaultActivities = [
-    {
-      id: 1,
-      type: 'feature_toggle',
-      title: 'E-commerce & Store feature enabled',
-      target: 'Aura Living Store',
-      actor: 'Simerdeep Singh (Super Admin)',
-      time: '18m ago',
-      icon: ToggleLeft,
-      color: 'text-accent',
-      bg: 'bg-accent-subtle',
-    },
-    {
-      id: 2,
-      type: 'ticket_resolved',
-      title: 'Ticket #TICK-798 marked as Resolved',
-      target: 'Studio Vantage',
-      actor: 'Alex Mercer (Support Lead)',
-      time: '1h ago',
-      icon: CheckCircle2,
-      color: 'text-success',
-      bg: 'bg-success-subtle',
-    },
-    {
-      id: 3,
-      type: 'org_created',
-      title: 'New organization onboarded: Luxe Atelier',
-      target: 'Luxe Atelier Design',
-      actor: 'Simerdeep Singh (Super Admin)',
-      time: '3h ago',
-      icon: Building2,
-      color: 'text-info',
-      bg: 'bg-info-subtle',
-    },
-    {
-      id: 4,
-      type: 'broadcast_dispatched',
-      title: 'Maintenance advisory banner published',
-      target: 'All 142 Organizations',
-      actor: 'Simerdeep Singh (Super Admin)',
-      time: '5h ago',
-      icon: Radio,
-      color: 'text-warning',
-      bg: 'bg-warning-subtle',
-    },
-  ]
-
-  const data = activities || defaultActivities
+export function RecentActivityStream({ activities = [] }) {
+  const data = activities
 
   return (
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 shadow-xs">
@@ -72,29 +26,41 @@ export function RecentActivityStream({ activities }) {
         </div>
       </div>
 
-      <div className="space-y-3 pt-1">
-        {data.map((item) => {
-          const Icon = item.icon
-          return (
-            <div key={item.id} className="flex items-start gap-3 text-xs">
-              <div className={`p-1.5 rounded-lg shrink-0 mt-0.5 border border-border ${item.bg}`}>
-                <Icon className={`w-3.5 h-3.5 ${item.color}`} />
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-text-primary truncate">{item.title}</p>
-                <div className="flex items-center gap-2 text-[11px] text-text-tertiary mt-0.5 font-mono">
-                  <span className="text-text-secondary">{item.target}</span>
-                  <span>•</span>
-                  <span>{item.actor}</span>
+      {data.length === 0 ? (
+        <div className="py-8 text-center border border-dashed border-border rounded-lg space-y-2">
+          <div className="w-8 h-8 rounded-full bg-surface-raised text-text-tertiary flex items-center justify-center mx-auto border border-border">
+            <Activity className="w-4 h-4" />
+          </div>
+          <p className="text-xs font-medium text-text-secondary">No audit logs recorded yet</p>
+          <p className="text-[11px] text-text-tertiary">Administrative actions and client updates will appear here live.</p>
+        </div>
+      ) : (
+        <div className="space-y-3 pt-1">
+          {data.map((item) => {
+            const Icon = item.icon || Activity
+            return (
+              <div key={item.id} className="flex items-start gap-3 text-xs">
+                <div className={`p-1.5 rounded-lg shrink-0 mt-0.5 border border-border ${item.bg || 'bg-surface-raised text-text-primary'}`}>
+                  <Icon className={`w-3.5 h-3.5 ${item.color || 'text-accent'}`} />
                 </div>
-              </div>
 
-              <span className="text-[10px] text-text-tertiary shrink-0 font-mono mt-0.5">{item.time}</span>
-            </div>
-          )
-        })}
-      </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-text-primary truncate">{item.title || item.action}</p>
+                  <div className="flex items-center gap-2 text-[11px] text-text-tertiary mt-0.5 font-mono">
+                    <span className="text-text-secondary">{item.targetName || item.target || 'General'}</span>
+                    <span>•</span>
+                    <span>{item.adminName || item.actor || 'Admin'}</span>
+                  </div>
+                </div>
+
+                <span className="text-[10px] text-text-tertiary shrink-0 font-mono mt-0.5">
+                  {item.createdAt ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : item.time || 'Live'}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

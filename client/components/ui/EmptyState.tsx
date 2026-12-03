@@ -1,5 +1,5 @@
 import React from 'react'
-import { LucideIcon, HelpCircle } from 'lucide-react'
+import { LucideIcon, HelpCircle, Lightbulb } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export interface EmptyStateProps {
@@ -111,9 +111,10 @@ export function EmptyState({
       {/* Optional Pro Tip / Note */}
       {tip && (
         <div className="pt-2">
-          <p className="text-[11px] text-text-secondary italic bg-surface-overlay px-3.5 py-1.5 rounded-full border border-border inline-block shadow-xs">
-            💡 {tip}
-          </p>
+          <div className="inline-flex items-center gap-1.5 text-[11px] text-text-secondary bg-surface-overlay px-3 py-1 rounded-full border border-border shadow-xs">
+            <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <span>{tip}</span>
+          </div>
         </div>
       )}
     </div>

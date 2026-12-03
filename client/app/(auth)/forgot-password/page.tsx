@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from '@/features/auth/components/ForgotPasswordFor
 
 export const metadata: Metadata = {
   title: 'Reset Password',
-  description: 'Request a password reset link for your Webbound client dashboard account.',
+  description: 'Request a password reset link for your client dashboard account.',
 }
 
 export default function ForgotPasswordPage() {

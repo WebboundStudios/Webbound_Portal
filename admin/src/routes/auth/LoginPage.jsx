@@ -6,7 +6,7 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Agency Console Access"
-      subtitle="Sign in with your Webbound administrative credentials to access operations."
+      subtitle="Sign in with your administrative credentials to access operations."
     >
       <LoginForm />
     </AuthLayout>

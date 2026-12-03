@@ -39,7 +39,7 @@ export function NotificationPreferences({
     {
       key: 'emailTickets' as const,
       title: 'Support Desk Reply Notifications',
-      description: 'Get notified via email whenever a Webbound engineer responds to your service tickets.',
+      description: 'Get notified by email whenever an engineer responds to your service tickets.',
       icon: Bell,
       active: preferences.emailTickets,
     },

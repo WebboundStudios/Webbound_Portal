@@ -50,7 +50,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }) {
                 Keyboard Shortcuts Reference
               </DialogTitle>
               <DialogDescription className="text-[11px] text-text-secondary mt-0.5">
-                Power-user shortcuts for rapid keyboard-driven navigation across Webbound Admin.
+                Power-user shortcuts for rapid keyboard-driven navigation across the admin console.
               </DialogDescription>
             </div>
           </div>

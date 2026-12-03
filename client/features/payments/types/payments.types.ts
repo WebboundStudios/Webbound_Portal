@@ -1,4 +1,4 @@
-export type SubscriptionTier = 'starter' | 'growth' | 'enterprise'
+export type SubscriptionTier = 'starter' | 'standard' | 'growth' | 'enterprise' | 'maintenance_plus'
 
 export type InvoiceStatus = 'paid' | 'pending' | 'failed' | 'refunded'
 

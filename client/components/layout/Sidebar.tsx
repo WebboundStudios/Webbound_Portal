@@ -2,7 +2,6 @@
 
 import React, { useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
@@ -81,7 +80,8 @@ export function Sidebar({
     return true
   }
 
-  const filterItem = (item: SidebarItem) => {
+  const filterItem = (item: SidebarItem, isMobile = false) => {
+    if (isMobile && item.desktopOnly) return false
     if (item.businessType && item.businessType !== 'all') {
       if (item.businessType === 'ecommerce' && !isStoreClient) return false
       if (item.businessType === 'portfolio' && !isPortfolioClient) return false
@@ -90,7 +90,7 @@ export function Sidebar({
     return true
   }
 
-  const renderNavContent = () => (
+  const renderNavContent = (isMobile = false) => (
     <div className={cn(
       'flex flex-col h-full select-none',
       /*
@@ -100,28 +100,21 @@ export function Sidebar({
       'bg-sidebar border-r border-sidebar-border',
       'transition-colors duration-200'
     )}>
-      {/* Brand Header */}
+      {/* Portal Header */}
       <div className="h-16 px-4 flex items-center justify-between border-b border-sidebar-border">
         <Link
           href="/dashboard"
+          data-tour="brand-logo"
           className="flex items-center gap-3 group rounded-xl focus-visible:ring-2 focus-visible:ring-primary"
           onClick={onCloseMobile}
-          aria-label="Webbound Management Home"
+          aria-label="Client Portal Home"
         >
-          {/* Brand Logo */}
           <div className="relative w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center bg-surface border border-border shadow-sm group-hover:scale-105 transition-all duration-200 shrink-0">
-            <Image
-              src="/android-chrome-512x512.png"
-              alt="Webbound Logo"
-              width={32}
-              height={32}
-              className="w-full h-full object-cover"
-              priority
-            />
+            <Globe className="w-4 h-4 text-accent" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
             <span className="font-bold text-sm tracking-tight text-sidebar-foreground group-hover:text-primary transition-colors">
-              Webbound
+              Client Portal
             </span>
             <span className="text-[10px] text-text-tertiary font-medium tracking-wider uppercase">
               {isStoreClient ? 'Store Portal' : 'Client Portal'}
@@ -143,9 +136,9 @@ export function Sidebar({
       </div>
 
       {/* Navigation */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5" data-tour="sidebar-nav">
         {SIDEBAR_CONFIG.filter(filterSection).map((section, idx) => {
-          const visibleItems = section.items.filter(filterItem)
+          const visibleItems = section.items.filter((item) => filterItem(item, isMobile))
           if (visibleItems.length === 0) return null
 
           return (
@@ -221,7 +214,7 @@ export function Sidebar({
       </div>
 
       {/* Footer Status Card */}
-      <div className="p-3 border-t border-sidebar-border">
+      <div className="p-3 border-t border-sidebar-border" data-tour="help-support">
         <div className={cn(
           'p-3 rounded-xl space-y-2.5',
           'bg-surface border border-border',
@@ -239,7 +232,7 @@ export function Sidebar({
           </div>
 
           <p className="text-[11px] text-text-secondary leading-snug">
-            Managed by <span className="font-semibold text-text-primary">Webbound</span>
+            Managed by <span className="font-semibold text-text-primary">your service team</span>
           </p>
 
           <Link
@@ -267,7 +260,7 @@ export function Sidebar({
         aria-label="Desktop Sidebar Navigation"
         className="hidden lg:block w-64 h-screen fixed top-0 left-0 z-30"
       >
-        {renderNavContent()}
+        {renderNavContent(false)}
       </aside>
 
       {/* Mobile Overlay */}
@@ -290,7 +283,7 @@ export function Sidebar({
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        {renderNavContent()}
+        {renderNavContent(true)}
       </div>
     </>
   )

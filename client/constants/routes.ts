@@ -31,4 +31,6 @@ export type AppRoute = (typeof APP_ROUTES)[keyof typeof APP_ROUTES]
 export const PUBLIC_PATHS: string[] = [
   AUTH_ROUTES.LOGIN,
   AUTH_ROUTES.FORGOT_PASSWORD,
+  '/privacy',
+  '/terms',
 ]

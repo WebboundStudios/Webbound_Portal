@@ -20,6 +20,9 @@ import {
   ExternalLink,
   Sparkles,
   Lock,
+  Mail,
+  Send,
+  AlertCircle,
 } from 'lucide-react'
 import { useTheme } from '@/providers/ThemeProvider'
 import { cn } from '@/lib/utils'
@@ -32,12 +35,62 @@ export default function SettingsPage() {
   const [defaultLanding, setDefaultLanding] = useState('/dashboard')
   const [leadEmailRouting, setLeadEmailRouting] = useState('inquiries@auraarchitects.com')
   const [whatsappEscalationNumber, setWhatsappEscalationNumber] = useState('+91 98102 44321')
-  const [webhookUrl, setWebhookUrl] = useState('https://crm.auraarchitects.com/api/v1/webbound-leads')
+  const [webhookUrl, setWebhookUrl] = useState('https://crm.auraarchitects.com/api/v1/leads')
   const [currency, setCurrency] = useState('INR (₹)')
   const [taxInclusive, setTaxInclusive] = useState(true)
 
   const [isSaved, setIsSaved] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
+
+  // Resend Email Test States
+  const [testEmailType, setTestEmailType] = useState<'lead_notification' | 'welcome_credentials' | 'password_reset'>('lead_notification')
+  const [isSendingTest, setIsSendingTest] = useState(false)
+  const [testEmailResult, setTestEmailResult] = useState<{ success: boolean; message: string } | null>(null)
+
+  const handleSendTestEmail = async () => {
+    setIsSendingTest(true)
+    setTestEmailResult(null)
+    try {
+      const res = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: testEmailType,
+          to: 'hello.webbound@gmail.com',
+          data: {
+            clientName: 'Aura Architects',
+            organizationName: 'Aura Studio & Architects',
+            leadName: 'Vikram Malhotra',
+            leadEmail: 'vikram.m@example.com',
+            leadPhone: '+91 98201 55432',
+            leadMessage: 'Inquiring about architectural renovation and 3D interior design drawings.',
+            source: 'Website Contact Modal',
+            dashboardUrl: 'http://localhost:3000/leads',
+            resetLink: 'http://localhost:3000/reset-password?token=sample-test-token',
+          },
+        }),
+      })
+      const result = await res.json()
+      if (res.ok && result.success) {
+        setTestEmailResult({
+          success: true,
+          message: `Email successfully delivered to the configured inbox! Resend ID: ${result.id}`,
+        })
+      } else {
+        setTestEmailResult({
+          success: false,
+          message: result.error || 'Failed to dispatch email.',
+        })
+      }
+    } catch (err) {
+      setTestEmailResult({
+        success: false,
+        message: (err as Error).message || 'Network error occurred.',
+      })
+    } finally {
+      setIsSendingTest(false)
+    }
+  }
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault()
@@ -320,7 +373,7 @@ export default function SettingsPage() {
                 placeholder="+91 98102 44321"
               />
               <p className="text-[10px] text-text-tertiary">
-                Secondary WhatsApp mobile notification sent via Webbound webhook pipeline.
+                Secondary WhatsApp mobile notification sent through the configured webhook.
               </p>
             </div>
 
@@ -340,6 +393,89 @@ export default function SettingsPage() {
                 Parallel JSON POST payload dispatched on every successful client inquiry.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Resend Transactional Email Engine */}
+        <div className="p-6 sm:p-7 rounded-3xl bg-surface-card border border-border shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
+                <Mail className="w-4 h-4 text-accent" />
+                <span>Resend Transactional Email Dispatcher</span>
+              </h2>
+              <p className="text-xs text-text-secondary">
+                Send real-time lead alerts, client welcome packages, and password reset notifications via Resend.
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-semibold shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Resend API Active</span>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-surface border border-border space-y-3 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="font-semibold text-text-primary">Sandbox Target Delivery Inbox:</span>
+                <span className="ml-2 font-mono text-accent font-semibold">Configured test inbox</span>
+              </div>
+              <span className="text-[10px] text-text-tertiary">
+                (All tests deliver safely to this inbox without needing a domain)
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
+              <div className="w-full sm:w-64">
+                <select
+                  value={testEmailType}
+                  onChange={(e) => setTestEmailType(e.target.value as typeof testEmailType)}
+                  className="w-full px-3.5 py-2 bg-surface-overlay border border-border rounded-xl text-xs text-text-primary focus:outline-none focus:border-accent transition-colors"
+                >
+                  <option value="lead_notification">1. New Lead Inquiry Alert</option>
+                  <option value="welcome_credentials">2. Welcome & Client Credentials</option>
+                  <option value="password_reset">3. Password Reset Link</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSendTestEmail}
+                disabled={isSendingTest}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover active:scale-98 text-accent-foreground text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              >
+                {isSendingTest ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Dispatching via Resend...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Send Test Email Now</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {testEmailResult && (
+              <div
+                className={cn(
+                  'p-3 rounded-xl border text-xs font-medium flex items-center gap-2 animate-in fade-in',
+                  testEmailResult.success
+                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'
+                    : 'bg-rose-500/10 border-rose-500/20 text-rose-500'
+                )}
+              >
+                {testEmailResult.success ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                )}
+                <span>{testEmailResult.message}</span>
+              </div>
+            )}
           </div>
         </div>
 

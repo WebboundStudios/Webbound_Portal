@@ -26,7 +26,7 @@ export function SupportStatCards({ stats }: SupportStatCardsProps) {
     {
       title: 'Avg. First Response',
       value: stats.avgResponseTime,
-      description: 'Dedicated Webbound engineering desk',
+      description: 'Dedicated engineering desk',
       icon: Clock,
       color: 'text-cyan-400',
       bg: 'bg-cyan-500/10',

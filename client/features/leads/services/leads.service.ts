@@ -15,129 +15,7 @@ import type {
   LeadsSummaryStats,
 } from '../types/leads.types'
 
-export const DEFAULT_LEADS: LeadItem[] = [
-  {
-    id: 'lead-001',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    name: 'Rajesh Malhotra',
-    email: 'rajesh.malhotra@dlf-investments.in',
-    phone: '+91 98112 34567',
-    company: 'Malhotra Luxury Estates',
-    source: 'contact_form',
-    status: 'new',
-    message:
-      'We are planning a 12,000 sq ft luxury residential villa project in Golf Course Ext Rd, Gurgaon. We loved your Vera Court project and would like to schedule a design consultation this Thursday.',
-    pageUrl: 'https://aura-interiors.webbound.in/projects/vera-court',
-    notes: [
-      {
-        id: 'n-1',
-        author: 'Portal Admin',
-        content: 'High-value opportunity ($250k+ budget). Client requested initial meeting on Thursday.',
-        createdAt: '10 mins ago',
-      },
-    ],
-    createdAt: 'Today, 11:20 AM',
-    updatedAt: 'Today, 11:20 AM',
-  },
-  {
-    id: 'lead-002',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    name: 'Pooja Verma',
-    phone: '+91 98710 88234',
-    source: 'whatsapp',
-    status: 'contacted',
-    message: 'Hello, saw your architectural portfolio on Instagram. Do you take turnkey residential projects in South Delhi?',
-    pageUrl: 'https://aura-interiors.webbound.in/projects',
-    notes: [
-      {
-        id: 'n-2',
-        author: 'Sales Desk',
-        content: 'Sent WhatsApp brochure and studio presentation deck.',
-        createdAt: '2 hours ago',
-      },
-    ],
-    createdAt: 'Today, 09:15 AM',
-    updatedAt: 'Today, 09:40 AM',
-  },
-  {
-    id: 'lead-003',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    name: 'Vikramaditya Rao',
-    email: 'v.rao@zenithtech.io',
-    phone: '+91 99002 11988',
-    company: 'Zenith Tech Systems',
-    source: 'contact_form',
-    status: 'qualified',
-    message:
-      'Looking for architectural and workspace interior design for our new 35,000 sq ft commercial headquarters in Cyber City. Expected kickoff in Q4 2026.',
-    pageUrl: 'https://aura-interiors.webbound.in/contact',
-    notes: [
-      {
-        id: 'n-3',
-        author: 'Principal Architect',
-        content: 'Sent commercial RFP submission. Meeting scheduled for Friday 3 PM.',
-        createdAt: 'Yesterday',
-      },
-    ],
-    createdAt: 'Yesterday, 04:30 PM',
-    updatedAt: 'Yesterday, 06:10 PM',
-  },
-  {
-    id: 'lead-004',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    name: 'Ananya Singhal',
-    email: 'ananya.s@gmail.com',
-    phone: '+91 98109 44321',
-    company: 'Private Residence',
-    source: 'brochure_download',
-    status: 'converted',
-    message: 'Downloaded 2026 Aura Architecture Lookbook & Spec Guide.',
-    pageUrl: 'https://aura-interiors.webbound.in/',
-    notes: [
-      {
-        id: 'n-4',
-        author: 'Account Manager',
-        content: 'Client signed design contract for 4BHK apartment renovation.',
-        createdAt: '3 days ago',
-      },
-    ],
-    createdAt: 'Aug 14, 2026',
-    updatedAt: 'Aug 16, 2026',
-  },
-  {
-    id: 'lead-005',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    name: 'Direct Caller (Gurgaon)',
-    phone: '+91 98114 99001',
-    source: 'phone_call',
-    status: 'contacted',
-    message: 'Clicked direct phone call link from Mobile Header.',
-    pageUrl: 'https://aura-interiors.webbound.in/',
-    createdAt: 'Aug 12, 2026',
-    updatedAt: 'Aug 12, 2026',
-  },
-  {
-    id: 'lead-006',
-    organizationId: 'org-demo-001',
-    websiteId: 'site-default-001',
-    name: 'Sameer Sen',
-    email: 'sameer.sen@senenterprises.com',
-    phone: '+91 97118 77654',
-    company: 'Sen Enterprises',
-    source: 'contact_form',
-    status: 'qualified',
-    message:
-      'We are renovating our heritage farmhouse in Chattarpur. We need modern cantilever structural consultation.',
-    pageUrl: 'https://aura-interiors.webbound.in/projects',
-    createdAt: 'Aug 10, 2026',
-    updatedAt: 'Aug 11, 2026',
-  },
-]
+export const DEFAULT_LEADS: LeadItem[] = []
 
 export function computeLeadsStats(leads: LeadItem[]): LeadsSummaryStats {
   const totalLeads = leads.length
@@ -170,7 +48,7 @@ export function computeLeadsStats(leads: LeadItem[]): LeadsSummaryStats {
     contactedLeads,
     convertedLeads,
     conversionRate,
-    topSource: sourceLabels[topSourceKey] || 'Contact Forms',
+    topSource: totalLeads > 0 ? (sourceLabels[topSourceKey] || 'Contact Forms') : 'None yet',
   }
 }
 
@@ -181,25 +59,30 @@ const STORAGE_KEY = 'leads'
  * Reads persistent client storage across page refreshes.
  */
 export async function getLeads(organizationId?: string): Promise<LeadItem[]> {
-  const stored = getStoredItem<LeadItem[]>(STORAGE_KEY, DEFAULT_LEADS)
+  const orgKey = organizationId ? `${STORAGE_KEY}_${organizationId}` : STORAGE_KEY
 
-  if (!organizationId || organizationId === 'org-demo-001') {
-    return stored
-  }
-
-  try {
-    const data = await fetchCollection<LeadItem>('leads', [
-      where('organizationId', '==', organizationId),
-      orderBy('createdAt', 'desc'),
-    ])
-    if (data && data.length > 0) {
-      setStoredItem(STORAGE_KEY, data)
-      return data
+  if (organizationId) {
+    try {
+      const data = await fetchCollection<LeadItem>('leads', [
+        where('organizationId', '==', organizationId),
+      ])
+      if (data) {
+        // In-memory sort avoids Firestore composite index requirement
+        data.sort((a, b) => {
+          const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0
+          const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0
+          return timeB - timeA
+        })
+        setStoredItem(orgKey, data)
+        return data
+      }
+    } catch (err) {
+      console.warn('Firestore leads fetch error:', err)
     }
-    return stored
-  } catch (err) {
-    return stored
   }
+
+  const stored = getStoredItem<LeadItem[]>(orgKey, [])
+  return stored || []
 }
 
 /**

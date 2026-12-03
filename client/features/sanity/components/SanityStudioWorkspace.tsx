@@ -127,7 +127,7 @@ export function SanityStudioWorkspace({
         isFullscreen ? 'fixed inset-3 z-50 rounded-2xl shadow-[0_0_80px_rgba(0,0,0,0.95)]' : 'h-[820px]'
       )}
     >
-      {/* ─── Top Workspace Bar (Clean White-label Webbound Header) ─── */}
+      {/* ─── Top Workspace Bar ─── */}
       <div className="h-12 bg-surface-raised border-b border-border px-4 flex items-center justify-between text-xs text-text-secondary flex-shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-2 font-bold text-text-primary">

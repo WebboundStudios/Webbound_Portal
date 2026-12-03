@@ -111,7 +111,7 @@ export function ArticleReaderDrawer({
             <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-950/30 to-zinc-950 border border-indigo-500/20 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-indigo-400">
                 <Lightbulb className="w-4 h-4" />
-                <span>Webbound Pro Tips</span>
+                <span>Pro Tips</span>
               </div>
               <div className="space-y-2">
                 {article.tips.map((tip, idx) => (
@@ -126,7 +126,7 @@ export function ArticleReaderDrawer({
 
         {/* Footer */}
         <div className="p-4 border-t border-zinc-800 bg-[#111114] flex items-center justify-between text-xs text-zinc-400">
-          <span>Webbound Client Knowledge Base</span>
+          <span>Client Knowledge Base</span>
           <button
             type="button"
             onClick={onClose}

@@ -31,6 +31,7 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/ui/empty'
+import { Button } from '@/components/ui/button'
 import {
   Building2,
   Globe,
@@ -39,6 +40,7 @@ import {
   ShieldAlert,
   CheckCircle2,
   Eye,
+  Sparkles,
 } from 'lucide-react'
 
 const PAGE_SIZE = 10
@@ -48,6 +50,8 @@ export function OrgDataTable({
   onSelectOrg,
   onUpdateStatus,
   isLoading,
+  onSeedSampleClients,
+  isSeeding,
 }) {
   const [currentPage, setCurrentPage] = useState(1)
 
@@ -110,6 +114,20 @@ export function OrgDataTable({
           <EmptyDescription className="text-xs text-text-tertiary">
             Try adjusting your search criteria or filter selections.
           </EmptyDescription>
+          {onSeedSampleClients && (
+            <div className="pt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onSeedSampleClients}
+                disabled={isSeeding}
+                className="gap-1.5 text-xs text-text-secondary hover:text-accent border-dashed cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-accent" />
+                {isSeeding ? 'Adding Clients...' : 'Add Sample Clients'}
+              </Button>
+            </div>
+          )}
         </EmptyHeader>
       </Empty>
     )

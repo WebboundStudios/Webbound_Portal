@@ -3,6 +3,8 @@
 import React, { useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { TopNav } from './TopNav'
+import { BroadcastBanner } from '@/components/broadcast/BroadcastBanner'
+import { useBroadcasts } from '@/features/broadcast/hooks/useBroadcasts'
 import type { WebsiteFeature } from '@/types'
 import type { NotificationItem } from '@/features/dashboard/types/dashboard.types'
 
@@ -28,6 +30,7 @@ export function DashboardShell({
   websiteUrl,
 }: DashboardShellProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const { topBanners, dismiss } = useBroadcasts()
 
   const unreadCount =
     propUnreadCount !== undefined
@@ -62,9 +65,19 @@ export function DashboardShell({
 
         {/* Dynamic Page Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {/* Active Broadcast Announcements */}
+          {topBanners.map((banner) => (
+            <BroadcastBanner
+              key={banner.id}
+              broadcast={banner}
+              onDismiss={dismiss}
+            />
+          ))}
+
           {children}
         </main>
       </div>
     </div>
   )
 }
+

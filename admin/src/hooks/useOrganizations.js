@@ -7,6 +7,7 @@ import {
   updateOrgStatus,
   getOrgUsers,
   addOrgUser,
+  seedSampleData,
 } from '@/services/org.service'
 
 export function useOrganizations(filters = {}) {
@@ -90,6 +91,21 @@ export function useAddOrgUser() {
       queryClient.invalidateQueries({ queryKey: ['orgUsers', variables.orgId] })
       queryClient.invalidateQueries({ queryKey: ['organizations'] })
       queryClient.invalidateQueries({ queryKey: ['organization', variables.orgId] })
+    },
+  })
+}
+
+export function useSeedSampleData() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => seedSampleData(true),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['organizations'] })
+      queryClient.invalidateQueries({ queryKey: ['websites'] })
+      queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['invoices'] })
+      queryClient.invalidateQueries({ queryKey: ['billingOverview'] })
+      queryClient.invalidateQueries({ queryKey: ['auditLogs'] })
     },
   })
 }

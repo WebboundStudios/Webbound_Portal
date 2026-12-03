@@ -76,7 +76,7 @@ export function ForgotPasswordForm() {
         <label className="text-xs font-medium text-text-secondary">Administrative Email</label>
         <Input
           type="email"
-          placeholder="admin@webbound.in"
+          placeholder="admin@company.com"
           autoComplete="email"
           {...register('email')}
           className="bg-surface"

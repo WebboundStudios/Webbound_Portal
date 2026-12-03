@@ -138,7 +138,18 @@ const INITIAL_CHANGELOGS = [
   },
 ]
 
-function getRawStoredRoadmapItems() {
+async function getRawStoredRoadmapItems() {
+  try {
+    const snapshot = await getDocs(collection(db, 'roadmaps'))
+    if (!snapshot.empty) {
+      const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+      localStorage.setItem('webbound_roadmap_db', JSON.stringify(items))
+      return items
+    }
+  } catch (e) {
+    console.warn('Firestore roadmaps query fallback:', e)
+  }
+
   try {
     const stored = localStorage.getItem('webbound_roadmap_db')
     if (stored) {
@@ -157,7 +168,7 @@ export async function getRoadmapItems({
   stage = 'all',
   featureTag = 'all',
 } = {}) {
-  const items = getRawStoredRoadmapItems()
+  const items = await getRawStoredRoadmapItems()
 
   return items.filter((item) => {
     const matchesOrg = orgId === 'all' || item.orgId === 'all' || item.orgId === orgId
@@ -168,13 +179,19 @@ export async function getRoadmapItems({
 }
 
 export async function createRoadmapItem(data) {
-  const items = getRawStoredRoadmapItems()
+  const items = await getRawStoredRoadmapItems()
   const newItem = {
     ...data,
     id: `rdm-${Date.now()}`,
     upvotes: data.upvotes || 0,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'roadmaps', newItem.id), newItem)
+  } catch (err) {
+    console.warn('Firestore createRoadmapItem error:', err)
   }
 
   items.unshift(newItem)
@@ -196,7 +213,7 @@ export async function createRoadmapItem(data) {
 }
 
 export async function updateRoadmapStage(id, newStage) {
-  const items = getRawStoredRoadmapItems()
+  const items = await getRawStoredRoadmapItems()
   const index = items.findIndex((i) => String(i.id) === String(id))
 
   let updated
@@ -217,6 +234,12 @@ export async function updateRoadmapStage(id, newStage) {
     items[index] = updated
   }
 
+  try {
+    await setDoc(doc(db, 'roadmaps', String(id)), updated, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateRoadmapStage error:', err)
+  }
+
   localStorage.setItem('webbound_roadmap_db', JSON.stringify(items))
 
   try {
@@ -235,7 +258,7 @@ export async function updateRoadmapStage(id, newStage) {
 }
 
 export async function updateRoadmapItem(id, updateData) {
-  const items = getRawStoredRoadmapItems()
+  const items = await getRawStoredRoadmapItems()
   const index = items.findIndex((i) => String(i.id) === String(id))
   if (index === -1) throw new Error(`Roadmap item ${id} not found`)
 
@@ -244,6 +267,12 @@ export async function updateRoadmapItem(id, updateData) {
     ...oldItem,
     ...updateData,
     updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'roadmaps', String(id)), updated, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateRoadmapItem error:', err)
   }
 
   items[index] = updated
@@ -265,9 +294,16 @@ export async function updateRoadmapItem(id, updateData) {
 }
 
 export async function deleteRoadmapItem(id) {
-  const items = getRawStoredRoadmapItems()
+  const items = await getRawStoredRoadmapItems()
   const item = items.find((i) => String(i.id) === String(id))
   const filtered = items.filter((i) => String(i.id) !== String(id))
+
+  try {
+    await deleteDoc(doc(db, 'roadmaps', String(id)))
+  } catch (err) {
+    console.warn('Firestore deleteRoadmapItem error:', err)
+  }
+
   localStorage.setItem('webbound_roadmap_db', JSON.stringify(filtered))
 
   try {

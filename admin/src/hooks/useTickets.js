@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getTickets,
@@ -6,9 +7,24 @@ import {
   updateTicketPriority,
   assignTicket,
   postTicketMessage,
+  subscribeToTickets,
+  subscribeToTicket,
 } from '@/services/ticket.service'
 
 export function useTickets(filters = {}) {
+  const queryClient = useQueryClient()
+
+  // Real-time listener: updates UI instantly when any client creates or updates a ticket
+  useEffect(() => {
+    const unsubscribe = subscribeToTickets((liveTickets) => {
+      queryClient.setQueryData(['tickets', filters], liveTickets)
+      queryClient.invalidateQueries({ queryKey: ['tickets'] })
+    })
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe()
+    }
+  }, [queryClient, JSON.stringify(filters)])
+
   return useQuery({
     queryKey: ['tickets', filters],
     queryFn: () => getTickets(filters),
@@ -16,6 +32,19 @@ export function useTickets(filters = {}) {
 }
 
 export function useTicket(ticketId) {
+  const queryClient = useQueryClient()
+
+  // Real-time listener: live chat & message updates on the active ticket
+  useEffect(() => {
+    if (!ticketId) return
+    const unsubscribe = subscribeToTicket(ticketId, (liveTicket) => {
+      queryClient.setQueryData(['ticket', ticketId], liveTicket)
+    })
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe()
+    }
+  }, [ticketId, queryClient])
+
   return useQuery({
     queryKey: ['ticket', ticketId],
     queryFn: () => getTicketById(ticketId),

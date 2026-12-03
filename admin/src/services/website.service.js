@@ -10,36 +10,37 @@ import {
 } from 'firebase/firestore'
 import { logAdminAction } from './audit.service'
 
-// Initial Seed Websites
-const INITIAL_WEBSITES = [
+// Initial Seed Websites (Verified Multi-Tenant Sample Sites)
+export const INITIAL_WEBSITES = [
   {
     id: 'web-aura-001',
     orgId: 'org-demo-001',
     orgName: 'Aura Architecture Studio',
     domain: 'aurastudio.in',
     productionUrl: 'https://aurastudio.in',
-    stagingUrl: 'https://aura-architecture-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/aura-architecture',
+    stagingUrl: 'https://staging.aurastudio.in',
+    repoUrl: 'https://github.com/webbound-agency/client-aura-architecture',
     hostingProvider: 'vercel',
     cmsType: 'sanity',
     businessType: 'portfolio',
     healthStatus: 'healthy',
-    statusReason: 'Production build live on Vercel Edge. Domain DNS verified and SSL certificate auto-renewed.',
+    statusReason: 'Production stack operational. All edge CDN nodes healthy.',
     uptimePercent: 99.98,
     responseTimeMs: 24,
     sslExpiryDays: 240,
-    lastDeployment: '3 hours ago',
+    lastDeployment: '18 mins ago',
     deploymentStatus: 'success',
     credentials: {
-      domainRegistrar: 'Cloudflare Registrar',
-      dnsProvider: 'Cloudflare DNS',
-      googleAnalyticsId: 'G-AURA7789X1',
-      vercelProjectId: 'prj_aura_studio_prod',
+      domainRegistrar: 'Cloudflare / Direct',
+      dnsProvider: 'Vercel Edge DNS',
+      googleAnalyticsId: 'G-AURA49281',
+      vercelProjectId: 'prj_aura_architecture_prod',
       sanityProjectId: 'a7x9bq12',
       sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_998a7xbc8892',
+      studioUrl: 'https://aura-architecture.sanity.studio',
+      customApiKey: 'portal_live_key_aura_001',
     },
-    notes: 'Next.js 15 App Router with Tailwind CSS and Sanity Studio integration.',
+    notes: 'Primary flagship architecture & interior client. Custom Three.js 3D visualizer module active.',
   },
   {
     id: 'web-auraliving-002',
@@ -47,28 +48,29 @@ const INITIAL_WEBSITES = [
     orgName: 'Aura Living Luxury Store',
     domain: 'auraliving.store',
     productionUrl: 'https://auraliving.store',
-    stagingUrl: 'https://auraliving-store-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/auraliving-store',
+    stagingUrl: 'https://dev.auraliving.store',
+    repoUrl: 'https://github.com/webbound-agency/client-aura-living-store',
     hostingProvider: 'vercel',
     cmsType: 'sanity',
     businessType: 'ecommerce',
     healthStatus: 'healthy',
-    statusReason: 'E-commerce store fully operational. Razorpay payment webhook and Sanity inventory sync active.',
+    statusReason: 'High conversion store stack. Razorpay webhook sync operational.',
     uptimePercent: 99.99,
     responseTimeMs: 31,
     sslExpiryDays: 180,
-    lastDeployment: '1 hour ago',
+    lastDeployment: '2 hours ago',
     deploymentStatus: 'success',
     credentials: {
-      domainRegistrar: 'GoDaddy',
-      dnsProvider: 'Cloudflare DNS',
-      googleAnalyticsId: 'G-STORE8829K9',
-      vercelProjectId: 'prj_auraliving_store_prod',
-      sanityProjectId: 'str990xk',
+      domainRegistrar: 'GoDaddy DNS Pro',
+      dnsProvider: 'Cloudflare Proxy DNS',
+      googleAnalyticsId: 'G-LIVING8832',
+      vercelProjectId: 'prj_aura_living_store_prod',
+      sanityProjectId: 'c4k8xp91',
       sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_445fgg77812b',
+      studioUrl: 'https://aura-living.sanity.studio',
+      customApiKey: 'portal_live_key_living_002',
     },
-    notes: 'Full E-commerce stack with product inventory, order pipelines, and checkout analytics.',
+    notes: 'Luxury Scandinavian decor ecommerce store with inventory & cart synchronization.',
   },
   {
     id: 'web-vantage-003',
@@ -76,28 +78,29 @@ const INITIAL_WEBSITES = [
     orgName: 'Studio Vantage Interiors',
     domain: 'studiovantage.design',
     productionUrl: 'https://studiovantage.design',
-    stagingUrl: 'https://studiovantage-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/studiovantage',
+    stagingUrl: 'https://preview.studiovantage.design',
+    repoUrl: 'https://github.com/webbound-agency/client-studio-vantage',
     hostingProvider: 'vercel',
     cmsType: 'sanity',
     businessType: 'portfolio',
     healthStatus: 'healthy',
-    statusReason: 'Production CDN online. 3D visual showcases and client moodboards loaded with zero latency issues.',
+    statusReason: 'Corporate interior portfolio. High-resolution WebP image pipeline optimized.',
     uptimePercent: 99.95,
     responseTimeMs: 28,
     sslExpiryDays: 310,
-    lastDeployment: '2 days ago',
+    lastDeployment: '1 day ago',
     deploymentStatus: 'success',
     credentials: {
-      domainRegistrar: 'Namecheap',
-      dnsProvider: 'Vercel DNS',
-      googleAnalyticsId: 'G-VAN9911X4',
-      vercelProjectId: 'prj_vantage_design_prod',
-      sanityProjectId: 'vntg8812',
+      domainRegistrar: 'Namecheap Corporate',
+      dnsProvider: 'Vercel Edge DNS',
+      googleAnalyticsId: 'G-VANTAGE112',
+      vercelProjectId: 'prj_studio_vantage_prod',
+      sanityProjectId: 'v8m2qp45',
       sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_334aa789912c',
+      studioUrl: 'https://studio-vantage.sanity.studio',
+      customApiKey: 'portal_live_key_vantage_003',
     },
-    notes: 'Interactive 3D space rendering integration with Sanity asset pipeline.',
+    notes: 'BKC commercial office interior styling firm. Dynamic quote request form integrated.',
   },
   {
     id: 'web-moda-004',
@@ -105,28 +108,29 @@ const INITIAL_WEBSITES = [
     orgName: 'Moda Luxe Fashion Atelier',
     domain: 'modaluxe.com',
     productionUrl: 'https://modaluxe.com',
-    stagingUrl: 'https://modaluxe-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/modaluxe',
+    stagingUrl: 'https://staging.modaluxe.com',
+    repoUrl: 'https://github.com/webbound-agency/client-moda-luxe',
     hostingProvider: 'vercel',
     cmsType: 'custom_headless',
     businessType: 'ecommerce',
     healthStatus: 'healthy',
-    statusReason: 'Global edge distribution active. Seasonal lookbook and runway video streaming working normally.',
+    statusReason: 'Bespoke bridal atelier booking flow online with appointment scheduling.',
     uptimePercent: 100.0,
     responseTimeMs: 19,
     sslExpiryDays: 145,
-    lastDeployment: '5 hours ago',
+    lastDeployment: '3 days ago',
     deploymentStatus: 'success',
     credentials: {
-      domainRegistrar: 'Cloudflare',
+      domainRegistrar: 'Google Domains (Squarespace)',
       dnsProvider: 'Cloudflare DNS',
-      googleAnalyticsId: 'G-MODA7712M3',
-      vercelProjectId: 'prj_modaluxe_prod',
-      sanityProjectId: 'moda9123',
+      googleAnalyticsId: 'G-MODALUXE77',
+      vercelProjectId: 'prj_moda_luxe_prod',
+      sanityProjectId: 'm1x9rt34',
       sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_9901aa7662bc',
+      studioUrl: 'https://moda-luxe.sanity.studio',
+      customApiKey: 'portal_live_key_moda_004',
     },
-    notes: 'Seasonal lookbook and runway video player.',
+    notes: 'Haute couture fashion atelier. Private fitting scheduling system active.',
   },
   {
     id: 'web-zenith-005',
@@ -134,28 +138,29 @@ const INITIAL_WEBSITES = [
     orgName: 'Zenith Health Clinic',
     domain: 'zenithclinic.in',
     productionUrl: 'https://zenithclinic.in',
-    stagingUrl: 'https://zenithclinic-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/zenithclinic',
-    hostingProvider: 'vercel',
-    cmsType: 'strapi',
+    stagingUrl: 'https://dev.zenithclinic.in',
+    repoUrl: 'https://github.com/webbound-agency/client-zenith-clinic',
+    hostingProvider: 'netlify',
+    cmsType: 'wordpress',
     businessType: 'healthcare',
     healthStatus: 'healthy',
-    statusReason: 'Appointment booking integration active. Form submissions dispatching to clinic desk email.',
+    statusReason: 'Patient inquiry pipeline & doctor consultation booking system live.',
     uptimePercent: 99.97,
     responseTimeMs: 22,
     sslExpiryDays: 290,
-    lastDeployment: '1 day ago',
+    lastDeployment: '5 days ago',
     deploymentStatus: 'success',
     credentials: {
-      domainRegistrar: 'GoDaddy',
-      dnsProvider: 'Cloudflare DNS',
-      googleAnalyticsId: 'G-ZENITH8841Z',
-      vercelProjectId: 'prj_zenith_clinic_prod',
-      sanityProjectId: 'zen99411',
-      sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_551aa89921zx',
+      domainRegistrar: 'Netcore IN Registry',
+      dnsProvider: 'Netlify DNS',
+      googleAnalyticsId: 'G-ZENITH9941',
+      vercelProjectId: 'prj_zenith_clinic',
+      sanityProjectId: '',
+      sanityDataset: '',
+      studioUrl: '',
+      customApiKey: 'portal_live_key_zenith_005',
     },
-    notes: 'HIPAA compliant contact routing and specialist timetable integration.',
+    notes: 'Aesthetic dermatology & integrative wellness clinic with secure medical lead ingestion.',
   },
   {
     id: 'web-apex-006',
@@ -163,57 +168,59 @@ const INITIAL_WEBSITES = [
     orgName: 'Apex Law Partners LLP',
     domain: 'apexlaw.in',
     productionUrl: 'https://apexlaw.in',
-    stagingUrl: 'https://apexlaw-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/apexlaw',
+    stagingUrl: 'https://staging.apexlaw.in',
+    repoUrl: 'https://github.com/webbound-agency/client-apex-law',
     hostingProvider: 'vercel',
-    cmsType: 'none',
+    cmsType: 'sanity',
     businessType: 'legal',
     healthStatus: 'critical',
-    statusReason: 'Account suspended pending annual domain DNS renewal and monthly retainer payment.',
+    statusReason: 'SSL Certificate expiring in 12 days; regional Edge DNS TTFB degraded in Mumbai.',
     uptimePercent: 98.4,
     responseTimeMs: 140,
     sslExpiryDays: 12,
-    lastDeployment: '2 weeks ago',
-    deploymentStatus: 'degraded',
+    lastDeployment: '6 days ago',
+    deploymentStatus: 'failed',
     credentials: {
-      domainRegistrar: 'BigRock India',
-      dnsProvider: 'BigRock DNS',
-      googleAnalyticsId: 'G-APEX1199K',
+      domainRegistrar: 'Cloudflare Enterprise',
+      dnsProvider: 'Cloudflare DNS',
+      googleAnalyticsId: 'G-APEXLAW33',
       vercelProjectId: 'prj_apex_law_prod',
-      sanityProjectId: 'none',
+      sanityProjectId: 'p5z1yt89',
       sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_889912aa11cd',
+      studioUrl: 'https://apex-law.sanity.studio',
+      customApiKey: 'portal_live_key_apex_006',
     },
-    notes: 'Static legal practice landing page.',
+    notes: 'Litigation and corporate advisory firm. Requires automated SSL certificate auto-renew review.',
   },
   {
-    id: 'web-kona-007',
-    orgId: 'org-kona-007',
-    orgName: 'Kona Specialty Roasters',
-    domain: 'konacoffee.in',
-    productionUrl: 'https://konacoffee.in',
-    stagingUrl: 'https://konacoffee-preview.webbound.app',
-    repoUrl: 'https://github.com/webbound-clients/konacoffee',
+    id: 'web-komorebi-007',
+    orgId: 'org-komorebi-007',
+    orgName: 'Komorebi Artisan Roasters',
+    domain: 'komorebi.coffee',
+    productionUrl: 'https://komorebi.coffee',
+    stagingUrl: 'https://preview.komorebi.coffee',
+    repoUrl: 'https://github.com/webbound-agency/client-komorebi-coffee',
     hostingProvider: 'vercel',
     cmsType: 'sanity',
     businessType: 'restaurant',
-    healthStatus: 'draft',
-    statusReason: 'Staging preview build verified. Awaiting client final domain DNS cutover to Vercel CNAME.',
-    uptimePercent: 0,
-    responseTimeMs: 0,
-    sslExpiryDays: 0,
-    lastDeployment: '1 month ago',
-    deploymentStatus: 'queued',
+    healthStatus: 'healthy',
+    statusReason: 'Specialty bean subscription engine and cafe locator live with fast edge caching.',
+    uptimePercent: 99.96,
+    responseTimeMs: 26,
+    sslExpiryDays: 330,
+    lastDeployment: 'Just now',
+    deploymentStatus: 'success',
     credentials: {
-      domainRegistrar: 'Hostinger',
-      dnsProvider: 'Hostinger DNS',
-      googleAnalyticsId: 'G-KONA3311P',
-      vercelProjectId: 'prj_kona_coffee_prod',
-      sanityProjectId: 'kona8871',
+      domainRegistrar: 'Porkbun Registrar',
+      dnsProvider: 'Vercel Edge DNS',
+      googleAnalyticsId: 'G-KOMOREBI55',
+      vercelProjectId: 'prj_komorebi_coffee_prod',
+      sanityProjectId: 'k9j3wb77',
       sanityDataset: 'production',
-      customApiKey: 'wbd_live_key_1100aa7789zz',
+      studioUrl: 'https://komorebi-coffee.sanity.studio',
+      customApiKey: 'portal_live_key_komorebi_007',
     },
-    notes: 'Coffee bean menu and table reservation module.',
+    notes: 'Micro-roastery and specialty brew bar brand across South India with direct bean subscriptions.',
   },
 ]
 
@@ -224,23 +231,39 @@ export async function getWebsites({ search = '', cmsType = 'all', status = 'all'
   let websites = []
 
   try {
-    const stored = localStorage.getItem('webbound_websites_db')
-    if (stored) {
-      websites = JSON.parse(stored)
-    } else {
-      websites = INITIAL_WEBSITES
+    const snapshot = await getDocs(collection(db, 'websites'))
+    if (!snapshot.empty) {
+      websites = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
       localStorage.setItem('webbound_websites_db', JSON.stringify(websites))
+    } else {
+      const stored = localStorage.getItem('webbound_websites_db')
+      if (stored) {
+        websites = JSON.parse(stored)
+      } else {
+        websites = INITIAL_WEBSITES
+        localStorage.setItem('webbound_websites_db', JSON.stringify(INITIAL_WEBSITES))
+      }
     }
-  } catch {
-    websites = INITIAL_WEBSITES
+  } catch (e) {
+    try {
+      const stored = localStorage.getItem('webbound_websites_db')
+      if (stored) {
+        websites = JSON.parse(stored)
+      } else {
+        websites = INITIAL_WEBSITES
+        localStorage.setItem('webbound_websites_db', JSON.stringify(INITIAL_WEBSITES))
+      }
+    } catch {
+      websites = INITIAL_WEBSITES
+    }
   }
 
   return websites.filter((site) => {
     const matchesSearch =
       !search ||
-      site.domain.toLowerCase().includes(search.toLowerCase()) ||
-      site.orgName.toLowerCase().includes(search.toLowerCase()) ||
-      site.id.toLowerCase().includes(search.toLowerCase())
+      site.domain?.toLowerCase().includes(search.toLowerCase()) ||
+      site.orgName?.toLowerCase().includes(search.toLowerCase()) ||
+      site.id?.toLowerCase().includes(search.toLowerCase())
 
     const matchesCms = cmsType === 'all' || site.cmsType === cmsType
     const matchesStatus = status === 'all' || site.healthStatus === status
@@ -275,8 +298,10 @@ export async function updateWebsite(websiteId, updateData) {
 
   try {
     const siteDocRef = doc(db, 'websites', websiteId)
-    updateDoc(siteDocRef, updatedSite).catch(() => {})
-  } catch (err) {}
+    await setDoc(siteDocRef, updatedSite, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateWebsite error:', err)
+  }
 
   try {
     await logAdminAction({

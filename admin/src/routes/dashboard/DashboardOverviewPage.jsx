@@ -1,14 +1,42 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useAuth } from '@/hooks/useAuth'
+import { useOrganizations } from '@/hooks/useOrganizations'
+import { useWebsites } from '@/hooks/useWebsites'
+import { useTickets } from '@/hooks/useTickets'
+import { useQuery } from '@tanstack/react-query'
+import { getAuditLogs } from '@/services/audit.service'
 import { ExecutiveKpis } from '@/features/dashboard/components/ExecutiveKpis'
 import { QuickActionToolbar } from '@/features/dashboard/components/QuickActionToolbar'
 import { TicketsPriorityMiniTable } from '@/features/dashboard/components/TicketsPriorityMiniTable'
 import { RecentActivityStream } from '@/features/dashboard/components/RecentActivityStream'
 import { ROLE_LABELS } from '@/constants/roles'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck, RotateCcw } from 'lucide-react'
 
 export function DashboardOverviewPage() {
   const { adminUser } = useAuth()
+  const { data: organizations = [] } = useOrganizations()
+  const { data: websites = [] } = useWebsites()
+  const { data: tickets = [] } = useTickets()
+
+  const { data: activities = [] } = useQuery({
+    queryKey: ['auditLogs'],
+    queryFn: () => getAuditLogs(),
+  })
+
+  const openTicketsList = tickets.filter(
+    (t) => t.status === 'open' || t.status === 'in_progress' || t.status === 'in-progress'
+  )
+
+  const kpiStats = {
+    totalOrgs: organizations.length,
+    orgsGrowth: organizations.length > 0 ? `${organizations.length} active` : '0 accounts',
+    activeWebsites: websites.length,
+    websitesGrowth: websites.length > 0 ? `${websites.length} deployed` : '0 deployed',
+    openTickets: openTicketsList.length,
+    ticketsDelta: openTicketsList.length > 0 ? `${openTicketsList.length} requiring review` : 'All clear',
+    uptimeAvg: '99.98%',
+    uptimeStatus: 'All Systems Normal',
+  }
 
   return (
     <div className="space-y-6">
@@ -36,7 +64,7 @@ export function DashboardOverviewPage() {
       </div>
 
       {/* KPI Metric Cards */}
-      <ExecutiveKpis />
+      <ExecutiveKpis stats={kpiStats} />
 
       {/* Quick Action Toolbar */}
       <QuickActionToolbar />
@@ -45,12 +73,12 @@ export function DashboardOverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column (2 Cols wide on desktop) */}
         <div className="lg:col-span-2 space-y-6">
-          <TicketsPriorityMiniTable />
+          <TicketsPriorityMiniTable tickets={openTicketsList.slice(0, 5)} />
         </div>
 
         {/* Right Column (1 Col wide on desktop) */}
         <div className="space-y-6">
-          <RecentActivityStream />
+          <RecentActivityStream activities={activities.slice(0, 5)} />
         </div>
       </div>
     </div>

@@ -4,6 +4,17 @@ import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
+  LayoutDashboard,
+  Package,
+  Truck,
+  BarChart3,
+  Globe,
+  TrendingUp,
+  MessageSquare,
+  CreditCard,
+  FolderOpen,
+  BookOpen,
+  Bell,
   Menu,
   LogOut,
   User as UserIcon,
@@ -27,20 +38,25 @@ interface TopNavProps {
   websiteUrl?: string
 }
 
-const PAGE_TITLES: Record<string, { label: string; emoji: string }> = {
-  '/dashboard':    { label: 'Overview',           emoji: '🏠' },
-  '/products':     { label: 'Products & Stock',   emoji: '📦' },
-  '/orders':       { label: 'Orders & Shipments', emoji: '🚚' },
-  '/leads':        { label: 'Leads & Inquiries',  emoji: '📊' },
-  '/website':      { label: 'Website CMS',        emoji: '🌐' },
-  '/analytics':    { label: 'Analytics',          emoji: '📈' },
-  '/support':      { label: 'Support Desk',       emoji: '💬' },
-  '/payments':     { label: 'Billing',            emoji: '💳' },
-  '/documents':    { label: 'Brand & Files',      emoji: '📁' },
-  '/help':         { label: 'Help & Guides',      emoji: '📚' },
-  '/notifications':{ label: 'Notifications',      emoji: '🔔' },
-  '/profile':      { label: 'Account Profile',    emoji: '👤' },
-  '/settings':     { label: 'Settings',           emoji: '⚙️' },
+interface PageConfig {
+  label: string
+  icon: React.ComponentType<{ className?: string }>
+}
+
+const PAGE_CONFIG: Record<string, PageConfig> = {
+  '/dashboard':    { label: 'Overview',           icon: LayoutDashboard },
+  '/products':     { label: 'Products & Stock',   icon: Package },
+  '/orders':       { label: 'Orders & Shipments', icon: Truck },
+  '/leads':        { label: 'Leads & Inquiries',  icon: BarChart3 },
+  '/website':      { label: 'Website CMS',        icon: Globe },
+  '/analytics':    { label: 'Analytics',          icon: TrendingUp },
+  '/support':      { label: 'Support Desk',       icon: MessageSquare },
+  '/payments':     { label: 'Billing',            icon: CreditCard },
+  '/documents':    { label: 'Brand & Files',      icon: FolderOpen },
+  '/help':         { label: 'Help & Guides',      icon: BookOpen },
+  '/notifications':{ label: 'Notifications',      icon: Bell },
+  '/profile':      { label: 'Account Profile',    icon: UserIcon },
+  '/settings':     { label: 'Settings',           icon: Settings },
 }
 
 export function TopNav({
@@ -48,7 +64,7 @@ export function TopNav({
   notifications = [],
   onMarkNotificationRead,
   onDismissNotification,
-  websiteUrl = 'https://client-preview.webbound.in',
+  websiteUrl = '',
 }: TopNavProps) {
   const pathname = usePathname()
   const { firebaseUser, user, logout, isLoading } = useAuth()
@@ -78,14 +94,15 @@ export function TopNav({
   const userInitial = userEmail.charAt(0).toUpperCase()
   const displayName = user?.displayName || firebaseUser?.displayName || userEmail.split('@')[0]
 
-  const getPageInfo = () => {
-    for (const [path, info] of Object.entries(PAGE_TITLES)) {
+  const getPageInfo = (): PageConfig => {
+    for (const [path, info] of Object.entries(PAGE_CONFIG)) {
       if (pathname.startsWith(path)) return info
     }
-    return { label: 'Overview', emoji: '🏠' }
+    return { label: 'Overview', icon: LayoutDashboard }
   }
 
   const pageInfo = getPageInfo()
+  const PageIcon = pageInfo.icon
 
   return (
     <header className={cn(
@@ -121,11 +138,12 @@ export function TopNav({
             href="/dashboard"
             className="font-medium text-text-tertiary hover:text-text-primary transition-colors shrink-0 text-xs"
           >
-            Webbound
+            Client Portal
           </Link>
           <span className="text-border-strong">/</span>
           <span className="font-semibold text-text-primary text-xs truncate flex items-center gap-1.5">
-            {pageInfo.label}
+            <PageIcon className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
+            <span>{pageInfo.label}</span>
           </span>
         </nav>
       </div>
@@ -133,37 +151,42 @@ export function TopNav({
       {/* Right: Actions */}
       <div className="flex items-center gap-1.5 sm:gap-2">
         {/* Live Website Link */}
-        <a
-          href={websiteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View live production website in new tab"
-          className={cn(
-            'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl',
-            'bg-surface border border-border',
-            'hover:bg-surface-overlay hover:border-border-strong',
-            'text-xs font-medium text-text-secondary hover:text-text-primary',
-            'transition-all duration-150 min-h-[34px]',
-            'group'
-          )}
-        >
-          <Zap className="w-3 h-3 text-success group-hover:text-success" />
-          <span>Live Site</span>
-          <ExternalLink className="w-2.5 h-2.5 text-text-tertiary" />
-        </a>
+        {websiteUrl && (
+          <a
+            href={websiteUrl}
+            data-tour="live-site"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View live production website in new tab"
+            className={cn(
+              'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl',
+              'bg-surface border border-border',
+              'hover:bg-surface-overlay hover:border-border-strong',
+              'text-xs font-medium text-text-secondary hover:text-text-primary',
+              'transition-all duration-150 min-h-[34px]',
+              'group'
+            )}
+          >
+            <Zap className="w-3 h-3 text-success group-hover:text-success" />
+            <span>Live Site</span>
+            <ExternalLink className="w-2.5 h-2.5 text-text-tertiary" />
+          </a>
+        )}
 
         {/* Theme Toggle */}
         <ThemeToggle size="sm" />
 
         {/* Notifications */}
-        <NotificationCenter
-          notifications={notifications}
-          onMarkAsRead={onMarkNotificationRead}
-          onDismissNotification={onDismissNotification}
-        />
+        <div data-tour="notifications" className="inline-flex">
+          <NotificationCenter
+            notifications={notifications}
+            onMarkAsRead={onMarkNotificationRead}
+            onDismissNotification={onDismissNotification}
+          />
+        </div>
 
         {/* User Profile Menu */}
-        <div className="relative" ref={profileRef}>
+        <div className="relative" ref={profileRef} data-tour="user-profile">
           <button
             type="button"
             aria-haspopup="menu"
@@ -177,13 +200,16 @@ export function TopNav({
             )}
           >
             {/* Avatar */}
-            <div className={cn(
-              'w-7 h-7 rounded-lg flex items-center justify-center',
-              'text-xs font-bold text-accent',
-              'bg-accent-subtle border border-accent/20',
-              'ring-2 ring-transparent hover:ring-accent/20 transition-all'
-            )}>
-              {userInitial}
+            <div className="relative shrink-0">
+              <div className={cn(
+                'w-7 h-7 rounded-lg flex items-center justify-center',
+                'text-xs font-bold text-text-primary font-mono',
+                'bg-surface-overlay border border-border',
+                'shadow-2xs'
+              )}>
+                {userInitial}
+              </div>
+              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-success border border-surface" />
             </div>
 
             <div className="hidden sm:flex flex-col text-left">
@@ -215,8 +241,11 @@ export function TopNav({
               {/* User info */}
               <div className="px-3 py-2.5">
                 <div className="flex items-center gap-2.5 mb-1">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold bg-accent-subtle text-accent border border-accent/20">
-                    {userInitial}
+                  <div className="relative shrink-0">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold bg-surface-overlay text-text-primary border border-border shadow-2xs font-mono">
+                      {userInitial}
+                    </div>
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-raised" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-text-primary truncate">{displayName}</p>

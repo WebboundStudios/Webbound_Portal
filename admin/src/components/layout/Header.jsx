@@ -171,7 +171,7 @@ export function Header({ onOpenShortcuts }) {
             </DropdownMenuLabel>
 
             <DropdownMenuItem
-              onClick={() => switchDemoRole('superadmin@webbound.in')}
+              onClick={() => switchDemoRole('superadmin@example.com')}
               className="text-xs cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export function Header({ onOpenShortcuts }) {
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              onClick={() => switchDemoRole('support@webbound.in')}
+              onClick={() => switchDemoRole('support@example.com')}
               className="text-xs cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-2">
@@ -197,7 +197,7 @@ export function Header({ onOpenShortcuts }) {
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              onClick={() => switchDemoRole('content@webbound.in')}
+              onClick={() => switchDemoRole('content@example.com')}
               className="text-xs cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-2">
@@ -210,7 +210,7 @@ export function Header({ onOpenShortcuts }) {
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              onClick={() => switchDemoRole('billing@webbound.in')}
+              onClick={() => switchDemoRole('billing@example.com')}
               className="text-xs cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-2">
@@ -226,9 +226,10 @@ export function Header({ onOpenShortcuts }) {
 
             <DropdownMenuItem
               onClick={logout}
-              className="text-xs text-destructive focus:bg-destructive-subtle focus:text-destructive cursor-pointer"
+              variant="destructive"
+              className="text-xs text-error focus:text-error hover:text-error focus:bg-error-subtle hover:bg-error-subtle cursor-pointer flex items-center gap-2"
             >
-              <LogOut className="w-3.5 h-3.5 mr-2" />
+              <LogOut className="w-3.5 h-3.5 text-error shrink-0" />
               <span>Sign out of console</span>
             </DropdownMenuItem>
           </DropdownMenuContent>

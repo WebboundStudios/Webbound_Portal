@@ -91,7 +91,7 @@ export function ForgotPasswordForm() {
           Account Email
         </label>
         <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-tertiary">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-tertiary z-10">
             <Mail className="w-4 h-4" />
           </div>
           <input
@@ -105,7 +105,7 @@ export function ForgotPasswordForm() {
               register('email').onChange(e)
               if (error) clearError()
             }}
-            className={`w-full pl-10 pr-4 py-2.5 bg-background-subtle border rounded-xl text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none transition-all duration-200 ${
+            className={`w-full !pl-11 pr-4 py-2.5 bg-background-subtle border rounded-xl text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none transition-all duration-200 ${
               errors.email
                 ? 'border-error focus:border-error focus:ring-1 focus:ring-error'
                 : 'border-border focus:border-primary focus:ring-1 focus:ring-primary'

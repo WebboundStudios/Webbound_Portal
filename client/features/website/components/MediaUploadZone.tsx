@@ -103,7 +103,7 @@ export function MediaUploadZone({
 
         <div className="space-y-1">
           <p className="text-sm font-semibold text-text-primary">
-            {isUploading ? 'Uploading to Webbound Storage...' : 'Click or drag media here to upload'}
+            {isUploading ? 'Uploading media...' : 'Click or drag media here to upload'}
           </p>
           <p className="text-xs text-text-tertiary">
             Supports PNG, JPG, WebP, SVG up to 25MB &bull; Saved to organizations/{organizationId}/media/

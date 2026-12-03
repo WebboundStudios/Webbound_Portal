@@ -6,215 +6,169 @@ import {
   getDoc,
   setDoc,
   updateDoc,
+  onSnapshot,
   serverTimestamp,
 } from 'firebase/firestore'
 import { logAdminAction } from './audit.service'
 import { getStoredAdmin } from './auth.service'
 
-const INITIAL_TICKETS = [
-  {
-    id: 'TICK-802',
-    orgId: 'org-store-002',
-    orgName: 'Aura Living Luxury Store',
-    websiteId: 'web-auraliving-002',
-    websiteDomain: 'auraliving.store',
-    title: 'Checkout Stripe webhook failing on production orders',
-    description:
-      'We noticed orders placed through international Visa cards are getting marked as pending in Stripe even though money is deducted from customer accounts.',
-    category: 'bug_report',
-    priority: 'urgent',
-    status: 'in_progress',
-    assignedTo: 'Alex Mercer',
-    assignedToEmail: 'support@webbound.in',
-    createdBy: 'Rhea Kapoor (Client Owner)',
-    createdByEmail: 'store@webbound.in',
-    createdAt: '2026-08-29T10:15:00.000Z',
-    updatedAt: '2026-08-29T11:30:00.000Z',
-    messages: [
-      {
-        id: 'msg-101',
-        senderName: 'Rhea Kapoor',
-        senderRole: 'client',
-        message:
-          'Hello team, customer order #ORD-4492 is showing pending in our store backend but customer shared transaction screenshot. Please check webhook logs.',
-        createdAt: '2026-08-29T10:15:00.000Z',
-        isInternalNote: false,
-      },
-      {
-        id: 'msg-102',
-        senderName: 'Alex Mercer',
-        senderRole: 'support',
-        message:
-          'Investigated webhook signing secret. Stripe recently rotated the endpoint signing secret in their live dashboard. Updating Vercel environment variables now.',
-        createdAt: '2026-08-29T10:45:00.000Z',
-        isInternalNote: true, // INTERNAL NOTE
-      },
-      {
-        id: 'msg-103',
-        senderName: 'Alex Mercer',
-        senderRole: 'support',
-        message:
-          'Hi Rhea, we have identified the issue with the payment gateway webhook verification. We are deploying a hotfix to production now and will re-process order #ORD-4492.',
-        createdAt: '2026-08-29T11:00:00.000Z',
-        isInternalNote: false,
-      },
-    ],
-    feedback: null,
-  },
+export const INITIAL_TICKETS = [
   {
     id: 'TICK-801',
+    ticketNumber: '#TK-801',
     orgId: 'org-demo-001',
     orgName: 'Aura Architecture Studio',
-    websiteId: 'web-aura-001',
     websiteDomain: 'aurastudio.in',
-    title: 'Update hero banner image & typography for summer monograph launch',
-    description:
-      'We have uploaded high-res renders for our Alibaug Coastal Villa project to the Asset Vault. Need hero section updated before Friday press release.',
-    category: 'change_request',
+    title: '3D BIM Interactive Model Orbit Viewer Integration',
+    description: 'Request to connect the WebGL Three.js interactive visualizer for the Alibaug Cliffside project page so visitors can explore floorplans.',
+    status: 'in_progress',
     priority: 'high',
-    status: 'open',
-    assignedTo: 'Unassigned',
-    assignedToEmail: '',
-    createdBy: 'Aarav Mehta (Client Owner)',
-    createdByEmail: 'demo@webbound.in',
-    createdAt: '2026-08-29T08:30:00.000Z',
-    updatedAt: '2026-08-29T08:30:00.000Z',
+    category: 'feature_request',
+    assignedTo: 'Engineering Lead',
+    createdAt: '2026-08-28T10:15:00.000Z',
+    updatedAt: '2026-08-29T16:00:00.000Z',
     messages: [
       {
-        id: 'msg-201',
+        id: 'msg-1',
+        senderRole: 'client',
         senderName: 'Aarav Mehta',
-        senderRole: 'client',
-        message:
-          'Hi Webbound team, please see the uploaded TIFF renders in Document Vault -> Alibaug Project. We want the title updated to "Coastal Sanctuary, Alibaug | 2026".',
-        createdAt: '2026-08-29T08:30:00.000Z',
-        isInternalNote: false,
+        message: 'Could we integrate the 3D orbit model for the Alibaug cliffside project before our client presentation on Friday?',
+        createdAt: '2026-08-28T10:15:00.000Z',
+      },
+      {
+        id: 'msg-2',
+        senderRole: 'admin',
+        senderName: 'Antigravity Agency Team',
+        message: 'We are loading the GLTF assets into our Vercel Edge CDN and setting up camera presets. Initial sandbox preview ready by tomorrow.',
+        createdAt: '2026-08-29T11:30:00.000Z',
       },
     ],
-    feedback: null,
   },
   {
-    id: 'TICK-799',
-    orgId: 'org-vantage-003',
-    orgName: 'Studio Vantage Interiors',
-    websiteId: 'web-vantage-003',
-    websiteDomain: 'studiovantage.design',
-    title: 'Custom Sanity schema validation error on project galleries',
-    description:
-      'When publishing project with more than 12 images, Sanity Studio throws a payload size validation error.',
-    category: 'bug_report',
-    priority: 'high',
-    status: 'pending_client',
-    assignedTo: 'Elena Vance',
-    assignedToEmail: 'content@webbound.in',
-    createdBy: 'Kabir Singhania',
-    createdByEmail: 'info@studiovantage.design',
-    createdAt: '2026-08-28T14:00:00.000Z',
-    updatedAt: '2026-08-28T16:20:00.000Z',
+    id: 'TICK-802',
+    ticketNumber: '#TK-802',
+    orgId: 'org-store-002',
+    orgName: 'Aura Living Luxury Store',
+    websiteDomain: 'auraliving.store',
+    title: 'Shiprocket Logistics API Webhook Sync Delay',
+    description: 'Automatic tracking number dispatch webhook timed out on two customer orders placed yesterday evening.',
+    status: 'open',
+    priority: 'urgent',
+    category: 'bug',
+    assignedTo: 'Backend Team',
+    createdAt: '2026-08-29T14:30:00.000Z',
+    updatedAt: '2026-08-29T14:30:00.000Z',
     messages: [
       {
-        id: 'msg-301',
-        senderName: 'Kabir Singhania',
+        id: 'msg-1',
         senderRole: 'client',
-        message: 'Getting Error: 413 Payload Too Large when publishing our Marine Drive Penthouse project.',
-        createdAt: '2026-08-28T14:00:00.000Z',
-        isInternalNote: false,
-      },
-      {
-        id: 'msg-302',
-        senderName: 'Elena Vance',
-        senderRole: 'content_manager',
-        message:
-          'Hi Kabir, the images you uploaded are uncompressed RAW files (35MB each). We have enabled auto-WebP compression on Sanity. Could you please re-try uploading via the portal?',
-        createdAt: '2026-08-28T16:20:00.000Z',
-        isInternalNote: false,
+        senderName: 'Priya Sharma',
+        message: 'Two orders from Mumbai (#ORD-4921 & #ORD-4922) did not receive automated SMS dispatch alerts. Can you please check the webhook queue?',
+        createdAt: '2026-08-29T14:30:00.000Z',
       },
     ],
-    feedback: null,
   },
   {
-    id: 'TICK-798',
+    id: 'TICK-803',
+    ticketNumber: '#TK-803',
+    orgId: 'org-apex-006',
+    orgName: 'Apex Law Partners LLP',
+    websiteDomain: 'apexlaw.in',
+    title: 'SSL Certificate Renewal Warning & Edge DNS Latency Spike',
+    description: 'SSL certificate is expiring in 12 days; Cloudflare edge nameserver lookup taking >140ms in Mumbai region.',
+    status: 'open',
+    priority: 'critical',
+    category: 'infrastructure',
+    assignedTo: 'DevOps Lead',
+    createdAt: '2026-08-29T08:00:00.000Z',
+    updatedAt: '2026-08-29T08:00:00.000Z',
+    messages: [
+      {
+        id: 'msg-1',
+        senderRole: 'system',
+        senderName: 'Automated Health Monitor',
+        message: 'Critical Alert: apexlaw.in SSL validity 12 days remaining. Auto-renewal requires DNS CAA record verification.',
+        createdAt: '2026-08-29T08:00:00.000Z',
+      },
+    ],
+  },
+  {
+    id: 'TICK-804',
+    ticketNumber: '#TK-804',
     orgId: 'org-moda-004',
     orgName: 'Moda Luxe Fashion Atelier',
-    websiteId: 'web-moda-004',
     websiteDomain: 'modaluxe.com',
-    title: 'Enable Instagram shopping feed widget on homepage',
-    description:
-      'We want to integrate our official Instagram grid carousel into the footer section of the homepage.',
-    category: 'feature_request',
-    priority: 'medium',
+    title: 'Sanity Studio CMS Schema Update for Winter 2026 Lookbook',
+    description: 'Need two custom fields added: "Artisan Embroidery Hours" and "Fabric Origin Silk Certificate" to couture product schema.',
     status: 'resolved',
-    assignedTo: 'Simerdeep Singh',
-    assignedToEmail: 'admin@webbound.in',
-    createdBy: 'Nisha Verma',
-    createdByEmail: 'atelier@modaluxe.com',
-    createdAt: '2026-08-26T11:00:00.000Z',
-    updatedAt: '2026-08-27T17:00:00.000Z',
+    priority: 'medium',
+    category: 'content_cms',
+    assignedTo: 'Frontend Team',
+    createdAt: '2026-08-25T11:20:00.000Z',
+    updatedAt: '2026-08-27T17:40:00.000Z',
     messages: [
       {
-        id: 'msg-401',
-        senderName: 'Nisha Verma',
+        id: 'msg-1',
         senderRole: 'client',
-        message: 'Could we add our @modaluxe Instagram feed carousel above the footer?',
-        createdAt: '2026-08-26T11:00:00.000Z',
-        isInternalNote: false,
+        senderName: 'Ananya Roy',
+        message: 'Hi team, please add fields for embroidery craftsmanship hours and silk certificates in Sanity.',
+        createdAt: '2026-08-25T11:20:00.000Z',
       },
       {
-        id: 'msg-402',
-        senderName: 'Simerdeep Singh',
-        senderRole: 'super_admin',
-        message: 'Integrated Behold.so Instagram widget with cached API endpoints. Deployed to production.',
-        createdAt: '2026-08-27T17:00:00.000Z',
-        isInternalNote: false,
+        id: 'msg-2',
+        senderRole: 'admin',
+        senderName: 'Antigravity Agency Team',
+        message: 'Schema deployed to Sanity dataset "production". Both fields are now live in the studio editor!',
+        createdAt: '2026-08-27T17:40:00.000Z',
       },
     ],
-    feedback: {
-      rating: 5,
-      comment: 'Super fast implementation! Looks gorgeous on mobile.',
-      submittedAt: '2026-08-27T18:30:00.000Z',
-    },
-  },
-  {
-    id: 'TICK-795',
-    orgId: 'org-zenith-005',
-    orgName: 'Zenith Health Clinic',
-    websiteId: 'web-zenith-005',
-    websiteDomain: 'zenithclinic.in',
-    title: 'Update doctor consultation fees and holiday schedule',
-    description: 'Add Diwali weekend holiday notices and update cardiology consultation charges.',
-    category: 'change_request',
-    priority: 'low',
-    status: 'closed',
-    assignedTo: 'Alex Mercer',
-    assignedToEmail: 'support@webbound.in',
-    createdBy: 'Dr. Vikram Sen',
-    createdByEmail: 'appointments@zenithclinic.in',
-    createdAt: '2026-08-22T09:00:00.000Z',
-    updatedAt: '2026-08-23T12:00:00.000Z',
-    messages: [
-      {
-        id: 'msg-501',
-        senderName: 'Dr. Vikram Sen',
-        senderRole: 'client',
-        message: 'Please update doctor charges for Dr. Ananya Mehta to ₹1,500.',
-        createdAt: '2026-08-22T09:00:00.000Z',
-        isInternalNote: false,
-      },
-      {
-        id: 'msg-502',
-        senderName: 'Alex Mercer',
-        senderRole: 'support',
-        message: 'Updated across all booking cards and doctor profile pages.',
-        createdAt: '2026-08-23T12:00:00.000Z',
-        isInternalNote: false,
-      },
-    ],
-    feedback: {
-      rating: 5,
-      comment: 'Thank you for the quick turnaround.',
-      submittedAt: '2026-08-23T13:00:00.000Z',
-    },
   },
 ]
+
+/**
+ * Real-time Firestore subscription for all tickets.
+ */
+export function subscribeToTickets(callback) {
+  try {
+    const q = collection(db, 'tickets')
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const liveTickets = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+        localStorage.setItem('webbound_tickets_db', JSON.stringify(liveTickets))
+        callback(liveTickets)
+      },
+      (err) => {
+        console.warn('Real-time tickets listener warning:', err)
+      }
+    )
+  } catch (e) {
+    return () => {}
+  }
+}
+
+/**
+ * Real-time Firestore subscription for a single ticket & chat messages.
+ */
+export function subscribeToTicket(ticketId, callback) {
+  if (!ticketId) return () => {}
+  try {
+    const docRef = doc(db, 'tickets', String(ticketId))
+    return onSnapshot(
+      docRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          callback({ id: snapshot.id, ...snapshot.data() })
+        }
+      },
+      (err) => {
+        console.warn('Real-time ticket detail listener warning:', err)
+      }
+    )
+  } catch (e) {
+    return () => {}
+  }
+}
 
 export async function getTickets({
   search = '',
@@ -227,15 +181,31 @@ export async function getTickets({
   let tickets = []
 
   try {
-    const stored = localStorage.getItem('webbound_tickets_db')
-    if (stored) {
-      tickets = JSON.parse(stored)
-    } else {
-      tickets = INITIAL_TICKETS
+    const snapshot = await getDocs(collection(db, 'tickets'))
+    if (!snapshot.empty) {
+      tickets = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
       localStorage.setItem('webbound_tickets_db', JSON.stringify(tickets))
+    } else {
+      const stored = localStorage.getItem('webbound_tickets_db')
+      if (stored) {
+        tickets = JSON.parse(stored)
+      } else {
+        tickets = INITIAL_TICKETS
+        localStorage.setItem('webbound_tickets_db', JSON.stringify(INITIAL_TICKETS))
+      }
     }
-  } catch {
-    tickets = INITIAL_TICKETS
+  } catch (e) {
+    try {
+      const stored = localStorage.getItem('webbound_tickets_db')
+      if (stored) {
+        tickets = JSON.parse(stored)
+      } else {
+        tickets = INITIAL_TICKETS
+        localStorage.setItem('webbound_tickets_db', JSON.stringify(INITIAL_TICKETS))
+      }
+    } catch {
+      tickets = INITIAL_TICKETS
+    }
   }
 
   return tickets.filter((t) => {
@@ -275,6 +245,12 @@ export async function updateTicketStatus(ticketId, newStatus) {
     updatedAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'tickets', String(ticketId)), { status: newStatus, updatedAt: updatedTicket.updatedAt }, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateTicketStatus error:', err)
+  }
+
   tickets[index] = updatedTicket
   localStorage.setItem('webbound_tickets_db', JSON.stringify(tickets))
 
@@ -299,6 +275,12 @@ export async function updateTicketPriority(ticketId, newPriority) {
     ...oldTicket,
     priority: newPriority,
     updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'tickets', String(ticketId)), { priority: newPriority, updatedAt: updatedTicket.updatedAt }, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateTicketPriority error:', err)
   }
 
   tickets[index] = updatedTicket
@@ -328,6 +310,12 @@ export async function assignTicket(ticketId, assignedTo, assignedToEmail = '') {
     updatedAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'tickets', String(ticketId)), { assignedTo, assignedToEmail, updatedAt: updatedTicket.updatedAt }, { merge: true })
+  } catch (err) {
+    console.warn('Firestore assignTicket error:', err)
+  }
+
   tickets[index] = updatedTicket
   localStorage.setItem('webbound_tickets_db', JSON.stringify(tickets))
 
@@ -351,7 +339,7 @@ export async function postTicketMessage(ticketId, { message, isInternalNote = fa
   const ticket = tickets[index]
   const newMessage = {
     id: `msg-${Date.now()}`,
-    senderName: currentAdmin?.displayName || 'Webbound Support',
+    senderName: currentAdmin?.displayName || 'Support Team',
     senderRole: isInternalNote ? 'staff_note' : 'support',
     message,
     createdAt: new Date().toISOString(),
@@ -365,6 +353,12 @@ export async function postTicketMessage(ticketId, { message, isInternalNote = fa
     updatedAt: new Date().toISOString(),
     // Automatically transition open tickets to in_progress when staff replies
     status: ticket.status === 'open' ? 'in_progress' : ticket.status,
+  }
+
+  try {
+    await setDoc(doc(db, 'tickets', String(ticketId)), updatedTicket, { merge: true })
+  } catch (err) {
+    console.warn('Firestore postTicketMessage error:', err)
   }
 
   tickets[index] = updatedTicket

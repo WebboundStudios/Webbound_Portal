@@ -6,6 +6,10 @@ import {
   getBillingData,
   downloadInvoicePdf,
   ADDON_PACKAGES,
+  DEFAULT_PLAN,
+  DEFAULT_PAYMENT_METHOD,
+  DEFAULT_INVOICES,
+  computeBillingStats,
 } from '../services/payments.service'
 import { useAuthContext } from '@/providers/AuthProvider'
 
@@ -17,6 +21,12 @@ export function usePayments() {
   const billingQuery = useQuery({
     queryKey: ['billing', user?.organizationId || 'default'],
     queryFn: () => getBillingData(user?.organizationId),
+    initialData: () => ({
+      plan: DEFAULT_PLAN,
+      paymentMethod: DEFAULT_PAYMENT_METHOD,
+      invoices: DEFAULT_INVOICES,
+      stats: computeBillingStats(DEFAULT_INVOICES),
+    }),
     staleTime: 60 * 1000,
   })
 

@@ -53,7 +53,7 @@ export function SupportHeader({
             </span>
           </div>
           <p className="text-xs text-text-secondary mt-1">
-            Request website design changes, report technical issues, or ask questions directly to your Webbound engineering team.
+            Request website design changes, report technical issues, or ask questions directly to your engineering team.
           </p>
         </div>
 

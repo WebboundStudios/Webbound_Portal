@@ -236,7 +236,7 @@ export function BroadcastComposerModal({
               {/* CTA URL */}
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-text-secondary">Action URL Link (Optional)</label>
-                <Input placeholder="https://status.webbound.in" {...register('ctaUrl')} className="bg-surface text-xs h-8" />
+                <Input placeholder="https://status.example.com" {...register('ctaUrl')} className="bg-surface text-xs h-8" />
               </div>
             </div>
 

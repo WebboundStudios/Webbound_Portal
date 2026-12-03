@@ -9,7 +9,6 @@ import {
   Layers,
   Image as ImageIcon,
   Check,
-  Sparkles,
 } from 'lucide-react'
 import type {
   ProductItem,
@@ -63,18 +62,18 @@ export function ProductFormModal({
       setCategory(productToEdit.category)
       setStatus(productToEdit.status)
       setImageUrl(productToEdit.imageUrl)
-      setTagsInput((productToEdit.tags || []).join(', '))
+      setTagsInput(productToEdit.tags ? productToEdit.tags.join(', ') : '')
     } else {
       setTitle('')
       setDescription('')
       setPrice('')
       setCompareAtPrice('')
-      setSku(`AUR-${Math.floor(1000 + Math.random() * 9000)}`)
-      setStockCount('10')
+      setSku(`SKU-${Math.floor(1000 + Math.random() * 9000)}`)
+      setStockCount('15')
       setCategory('lighting')
       setStatus('active')
       setImageUrl('')
-      setTagsInput('')
+      setTagsInput('handcrafted, modern, premium')
     }
   }, [productToEdit, isOpen])
 
@@ -82,7 +81,7 @@ export function ProductFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !price) return
+    if (!title || !price) return
 
     setIsSubmitting(true)
     try {
@@ -94,9 +93,9 @@ export function ProductFormModal({
       await onSubmit({
         title: title.trim(),
         description: description.trim(),
-        price: parseFloat(price),
+        price: parseFloat(price) || 0,
         compareAtPrice: compareAtPrice ? parseFloat(compareAtPrice) : undefined,
-        sku: sku.trim(),
+        sku: sku.trim() || `SKU-${Date.now()}`,
         stockCount: parseInt(stockCount, 10) || 0,
         category,
         status: parseInt(stockCount, 10) === 0 ? 'out_of_stock' : status,
@@ -116,20 +115,20 @@ export function ProductFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-2xl bg-[#141418] border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-2xl bg-surface border border-border rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-text-primary">
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-zinc-800 flex items-center justify-between bg-[#111114]">
+        <div className="p-5 sm:p-6 border-b border-border flex items-center justify-between bg-surface-overlay/50">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-accent-subtle border border-accent/20 text-accent flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="product-modal-title" className="text-base font-bold text-white">
+              <h2 id="product-modal-title" className="text-base font-bold text-text-primary">
                 {productToEdit ? 'Edit Product Item' : 'Add New Product Item'}
               </h2>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-text-secondary">
                 Configure item details, price, inventory levels, and visual assets.
               </p>
             </div>
@@ -138,90 +137,91 @@ export function ProductFormModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            aria-label="Close modal"
+            className="p-2 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-surface-overlay transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-5 sm:p-6 space-y-4">
+        {/* Scrollable Form Body */}
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
           {/* Title */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">
-              Product Title <span className="text-rose-400">*</span>
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-text-primary">Product Title *</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Cantilever Brushed Brass Floor Lamp"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+              placeholder="e.g. Minimalist Brass Pendant Light"
+              className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          {/* Description */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-text-primary">Product Description</label>
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe the material craftsmanship, dimensions, and styling notes..."
+              className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent resize-none"
             />
           </div>
 
           {/* Pricing Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">
-                Selling Price (₹ INR) <span className="text-rose-400">*</span>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+                <DollarSign className="w-3.5 h-3.5 text-accent" />
+                Selling Price (₹) *
               </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs font-bold">
-                  ₹
-                </span>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  step="100"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="18500"
-                  className="w-full pl-8 pr-4 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+              <input
+                type="number"
+                step="any"
+                required
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="4999"
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent font-mono"
+              />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">
-                Compare-at Price (MRP)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs font-bold">
-                  ₹
-                </span>
-                <input
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={compareAtPrice}
-                  onChange={(e) => setCompareAtPrice(e.target.value)}
-                  placeholder="22000"
-                  className="w-full pl-8 pr-4 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-secondary">Compare-At Price (₹ / MRP)</label>
+              <input
+                type="number"
+                step="any"
+                value={compareAtPrice}
+                onChange={(e) => setCompareAtPrice(e.target.value)}
+                placeholder="6499 (Optional strike-through)"
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent font-mono"
+              />
             </div>
           </div>
 
-          {/* SKU, Stock & Category */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">SKU Code</label>
+          {/* SKU & Inventory Stock */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+                <Tag className="w-3.5 h-3.5 text-text-tertiary" />
+                Stock Keeping Unit (SKU)
+              </label>
               <input
                 type="text"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                placeholder="AUR-LGT-001"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                placeholder="SKU-8821"
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent font-mono"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">
-                Initial Stock Count
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+                <Layers className="w-3.5 h-3.5 text-text-tertiary" />
+                Available Quantity in Stock
               </label>
               <input
                 type="number"
@@ -229,69 +229,70 @@ export function ProductFormModal({
                 value={stockCount}
                 onChange={(e) => setStockCount(e.target.value)}
                 placeholder="10"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white font-bold placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent font-mono"
               />
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">Category</label>
+          {/* Category & Status */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary">Catalog Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ProductCategory)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary focus:outline-none focus:border-accent"
               >
                 {CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id} className="bg-[#18181b]">
+                  <option key={opt.id} value={opt.id}>
                     {opt.label}
                   </option>
                 ))}
               </select>
             </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary">Product Status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ProductStatus)}
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary focus:outline-none focus:border-accent"
+              >
+                <option value="active">Active & Live on Store</option>
+                <option value="draft">Draft (Hidden from Clients)</option>
+                <option value="out_of_stock">Out of Stock</option>
+              </select>
+            </div>
           </div>
 
           {/* Image URL */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">
-              Product Image URL
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+              <ImageIcon className="w-3.5 h-3.5 text-text-tertiary" />
+              Primary Product Image URL
             </label>
             <input
               type="url"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://images.unsplash.com/photo-..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+              placeholder="https://images.unsplash.com/..."
+              className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent"
             />
           </div>
 
-          {/* Description */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">
-              Description & Specifications
-            </label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Detailed materials, dimensions, finishings, and care instructions..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 resize-none"
-            />
-          </div>
-
-          {/* Tags */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">
-              Tags (comma separated)
-            </label>
+          {/* Search Tags */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-text-primary">Search Tags (Comma-separated)</label>
             <input
               type="text"
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
-              placeholder="Bestseller, Limited Edition, Brass, Living Room"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+              placeholder="pendant, modern, brass, dining"
+              className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent"
             />
           </div>
 
-          {/* Footer Actions */}
+          {/* Footer Submit */}
           <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
             <button
               type="button"
@@ -303,17 +304,11 @@ export function ProductFormModal({
 
             <button
               type="submit"
-              disabled={isSubmitting || !title.trim() || !price}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary hover:bg-accent-hover active:scale-[0.99] disabled:opacity-50 text-primary-foreground text-xs font-semibold shadow-sm hover:shadow-md transition-colors cursor-pointer min-h-[38px]"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary hover:bg-accent-hover text-primary-foreground text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
             >
-              {isSubmitting ? (
-                <span>Saving...</span>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>{productToEdit ? 'Save Changes' : 'Create Product'}</span>
-                </>
-              )}
+              <Check className="w-4 h-4" />
+              <span>{isSubmitting ? 'Saving...' : productToEdit ? 'Update Product' : 'Create Product'}</span>
             </button>
           </div>
         </form>

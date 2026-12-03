@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '@/providers/ThemeProvider'
@@ -13,8 +13,7 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ className, size = 'md', variant = 'icon' }: ThemeToggleProps) {
-  const { resolvedTheme, toggleTheme } = useTheme()
-  const isDark = resolvedTheme === 'dark'
+  const { toggleTheme } = useTheme()
 
   if (variant === 'yin-yang') {
     return <ThemeToggleButton className={className} />
@@ -23,7 +22,8 @@ export function ThemeToggle({ className, size = 'md', variant = 'icon' }: ThemeT
   return (
     <button
       type="button"
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      suppressHydrationWarning
+      aria-label="Toggle light or dark theme"
       onClick={toggleTheme}
       className={cn(
         'relative flex items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer active:scale-95',
@@ -33,24 +33,20 @@ export function ThemeToggle({ className, size = 'md', variant = 'icon' }: ThemeT
         className
       )}
     >
-      {/* Sun icon (visible in dark mode → click to go light) */}
+      {/* Sun icon (visible in dark mode via .dark on html) */}
       <Sun
         className={cn(
           'absolute transition-all duration-300',
           size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4',
-          isDark
-            ? 'opacity-100 rotate-0 scale-100'
-            : 'opacity-0 rotate-90 scale-50'
+          'scale-0 opacity-0 rotate-90 dark:scale-100 dark:opacity-100 dark:rotate-0'
         )}
       />
-      {/* Moon icon (visible in light mode → click to go dark) */}
+      {/* Moon icon (visible in light mode when html lacks .dark) */}
       <Moon
         className={cn(
           'absolute transition-all duration-300',
           size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4',
-          !isDark
-            ? 'opacity-100 rotate-0 scale-100'
-            : 'opacity-0 -rotate-90 scale-50'
+          'scale-100 opacity-100 rotate-0 dark:scale-0 dark:opacity-0 dark:-rotate-90'
         )}
       />
     </button>
@@ -68,6 +64,7 @@ export function ThemeToggleButton({
   return (
     <button
       type="button"
+      suppressHydrationWarning
       className={cn(
         'size-9 cursor-pointer rounded-xl bg-surface border border-border hover:bg-surface-overlay hover:border-border-strong p-2 transition-all duration-300 active:scale-95 flex items-center justify-center text-text-primary',
         className

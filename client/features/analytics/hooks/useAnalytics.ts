@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getAnalyticsSummary } from '../services/analytics.service'
+import { getAnalyticsSummary, getMockAnalyticsData } from '../services/analytics.service'
 import type { AnalyticsDateRange, AnalyticsSummary } from '../types/analytics.types'
 import { useAuthContext } from '@/providers/AuthProvider'
 
@@ -13,6 +13,8 @@ export function useAnalytics(initialRange: AnalyticsDateRange = '30d') {
   const analyticsQuery = useQuery<AnalyticsSummary>({
     queryKey: ['websiteAnalytics', user?.organizationId || 'default', dateRange],
     queryFn: () => getAnalyticsSummary(user?.organizationId, dateRange),
+    initialData: () => getMockAnalyticsData(initialRange),
+    placeholderData: () => getMockAnalyticsData(dateRange),
     staleTime: 60 * 1000,
   })
 

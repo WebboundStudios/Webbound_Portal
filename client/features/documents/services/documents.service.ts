@@ -1,3 +1,4 @@
+import { fetchCollection } from '@/lib/firebase/firestore'
 import {
   getStoredItem,
   setStoredItem,
@@ -6,12 +7,14 @@ import {
 import type {
   DocumentItem,
   BrandSpecSheet,
+  DocumentCategory,
+  FileFormat,
 } from '../types/documents.types'
 
 export const DEFAULT_BRAND_SPECS: BrandSpecSheet = {
   primaryFont: 'Inter (Sans-serif)',
   headingFont: 'Outfit / Inter SemiBold',
-  figmaUrl: 'https://figma.com/@webbound/aura-design-system',
+  figmaUrl: '',
   colors: [
     {
       name: 'Deep Obsidian Canvas',
@@ -117,12 +120,54 @@ export const DEFAULT_DOCUMENTS: DocumentItem[] = [
 
 const STORAGE_KEY = 'documents'
 
-export async function getDocumentsData(): Promise<{
+export async function getDocumentsData(organizationId?: string): Promise<{
   documents: DocumentItem[]
   brandSpecs: BrandSpecSheet
 }> {
-  const documents = getStoredItem<DocumentItem[]>(STORAGE_KEY, DEFAULT_DOCUMENTS)
+  let documents = getStoredItem<DocumentItem[]>(STORAGE_KEY, DEFAULT_DOCUMENTS)
   const brandSpecs = getStoredItem<BrandSpecSheet>('brand_specs', DEFAULT_BRAND_SPECS)
+
+  try {
+    const rawAssets = await fetchCollection<any>('assets', [])
+    if (rawAssets && rawAssets.length > 0) {
+      const filtered = rawAssets.filter(
+        (a) => !organizationId || a.orgId === organizationId || a.orgId === 'all' || a.organizationId === organizationId
+      )
+      if (filtered.length > 0) {
+        const mappedDocs: DocumentItem[] = filtered.map((a) => {
+          const cat: DocumentCategory =
+            a.category === 'contracts_proposals'
+              ? 'contract'
+              : a.category === 'brand_assets'
+              ? 'brand'
+              : a.category === 'logo'
+              ? 'logo'
+              : 'brand'
+
+          const rawFormat = (a.format || a.name?.split('.').pop() || 'pdf').toLowerCase()
+          const format: FileFormat = ['pdf', 'svg', 'png', 'zip'].includes(rawFormat)
+            ? (rawFormat as FileFormat)
+            : 'pdf'
+
+          return {
+            id: a.id,
+            organizationId: a.orgId || organizationId || 'org-demo-001',
+            title: a.name,
+            category: cat,
+            format: format,
+            fileSizeFormatted: a.fileSizeBytes ? `${(a.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB` : '1.2 MB',
+            updatedAt: a.uploadedAt ? new Date(a.uploadedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent',
+            version: 'v1.0',
+            description: a.tags ? `Tags: ${a.tags.join(', ')}` : (a.dimensions || 'Asset Vault Document'),
+            downloadUrl: a.fileUrl || undefined,
+          }
+        })
+        documents = mappedDocs
+      }
+    }
+  } catch (e) {
+    console.warn('Failed to query assets from Firestore:', e)
+  }
 
   return {
     documents,
@@ -144,7 +189,7 @@ export function addDocumentItem(doc: DocumentItem): void {
  * Trigger simulated document file download.
  */
 export function downloadDocumentFile(doc: DocumentItem): void {
-  const content = `WEBBOUND ASSET MANAGEMENT: ${doc.title} (${doc.format.toUpperCase()})\nVersion: ${doc.version || '1.0'}\nUpdated: ${doc.updatedAt}\nDescription: ${doc.description}\n`
+  const content = `CLIENT ASSET MANAGEMENT: ${doc.title} (${doc.format.toUpperCase()})\nVersion: ${doc.version || '1.0'}\nUpdated: ${doc.updatedAt}\nDescription: ${doc.description}\n`
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -159,7 +204,7 @@ export function downloadDocumentFile(doc: DocumentItem): void {
  * Download entire brand kit zip.
  */
 export function downloadBrandKitZip(): void {
-  const content = `WEBBOUND COMPLETE BRAND ASSET BUNDLE (AURA ARCHITECTURE)\nIncludes: Vector SVG Logos, Brand Guidelines PDF, Color Palettes, Typography Specs.\n`
+  const content = `COMPLETE BRAND ASSET BUNDLE (AURA ARCHITECTURE)\nIncludes: Vector SVG Logos, Brand Guidelines PDF, Color Palettes, Typography Specs.\n`
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

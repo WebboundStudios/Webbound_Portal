@@ -226,7 +226,7 @@ export function TicketDetailDrawer({
             </div>
 
             <div className="flex items-center justify-between text-[11px] text-text-tertiary px-1">
-              <span>Webbound Support SLA: &lt; 45 mins</span>
+              <span>Support SLA: &lt; 45 mins</span>
               <span className="text-accent font-medium">All replies notify assigned engineer</span>
             </div>
           </form>

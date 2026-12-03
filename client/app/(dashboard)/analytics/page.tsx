@@ -36,8 +36,8 @@ export default function AnalyticsPage() {
   if (isError) {
     return (
       <div className="p-8 rounded-2xl bg-surface border border-rose-500/20 text-center space-y-4">
-        <p className="text-sm font-bold text-white">Unable to fetch analytics telemetry</p>
-        <p className="text-xs text-zinc-400">
+        <p className="text-sm font-bold text-text-primary">Unable to fetch analytics telemetry</p>
+        <p className="text-xs text-text-secondary">
           There was a problem loading website traffic statistics.
         </p>
         <button

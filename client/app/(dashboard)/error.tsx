@@ -28,14 +28,14 @@ export default function DashboardError({
 
       {/* Info */}
       <div className="max-w-md space-y-2">
-        <h2 className="text-xl font-bold text-white tracking-tight">
+        <h2 className="text-xl font-bold text-text-primary tracking-tight">
           Failed to load dashboard section
         </h2>
-        <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+        <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
           An error occurred while fetching or rendering data for this workspace view. You can reload this view or navigate back to the main dashboard.
         </p>
         {error.digest && (
-          <p className="text-[10px] font-mono text-zinc-500 pt-1">
+          <p className="text-[10px] font-mono text-text-tertiary pt-1">
             Reference ID: {error.digest}
           </p>
         )}
@@ -45,7 +45,7 @@ export default function DashboardError({
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button
           onClick={() => reset()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition-all cursor-pointer min-h-[40px]"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover active:opacity-90 text-white text-xs font-semibold shadow-lg shadow-accent/25 transition-all cursor-pointer min-h-[40px]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reload View</span>
@@ -53,17 +53,17 @@ export default function DashboardError({
 
         <Link
           href={APP_ROUTES.DASHBOARD}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium transition-colors min-h-[40px]"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-elevated hover:bg-surface border border-border text-text-secondary hover:text-text-primary text-xs font-medium transition-colors min-h-[40px]"
         >
-          <Home className="w-3.5 h-3.5 text-zinc-400" />
+          <Home className="w-3.5 h-3.5 text-text-tertiary" />
           <span>Dashboard Overview</span>
         </Link>
 
         <Link
           href={APP_ROUTES.SUPPORT}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium transition-colors min-h-[40px]"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-elevated hover:bg-surface border border-border text-text-secondary hover:text-text-primary text-xs font-medium transition-colors min-h-[40px]"
         >
-          <LifeBuoy className="w-3.5 h-3.5 text-zinc-400" />
+          <LifeBuoy className="w-3.5 h-3.5 text-text-tertiary" />
           <span>Report Outage</span>
         </Link>
       </div>

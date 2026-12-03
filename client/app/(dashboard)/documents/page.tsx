@@ -74,10 +74,10 @@ export default function DocumentsPage() {
       {/* Document & Brand Asset Cards */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white tracking-tight">
+          <h2 className="text-base font-bold text-text-primary tracking-tight">
             Repository Files & Downloads
           </h2>
-          <span className="text-xs text-zinc-500 font-mono">
+          <span className="text-xs text-text-tertiary font-mono">
             {documents.length} Files Available
           </span>
         </div>

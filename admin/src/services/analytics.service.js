@@ -240,36 +240,50 @@ export async function getGlobalAnalytics(timeRange = '30d') {
   }
 }
 
-export async function getLeads({
-  search = '',
-  status = 'all',
-  orgId = 'all',
-} = {}) {
+export async function getLeads({ search = '', status = 'all', orgId = 'all' } = {}) {
   let leads = []
 
   try {
-    const stored = localStorage.getItem('webbound_leads_db')
-    if (stored) {
-      leads = JSON.parse(stored)
-    } else {
-      leads = INITIAL_LEADS
+    const snapshot = await getDocs(collection(db, 'leads'))
+    if (!snapshot.empty) {
+      leads = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
       localStorage.setItem('webbound_leads_db', JSON.stringify(leads))
+    } else {
+      const stored = localStorage.getItem('webbound_leads_db')
+      leads = stored ? JSON.parse(stored) : INITIAL_LEADS
+      // Auto-sync initial/stored leads to Firestore if empty
+      for (const l of leads) {
+        try {
+          const leadPayload = {
+            ...l,
+            orgId: l.orgId || l.organizationId || 'org-demo-001',
+            organizationId: l.organizationId || l.orgId || 'org-demo-001',
+          }
+          await setDoc(doc(db, 'leads', l.id), leadPayload, { merge: true })
+        } catch (e) {}
+      }
     }
   } catch {
-    leads = INITIAL_LEADS
+    try {
+      const stored = localStorage.getItem('webbound_leads_db')
+      leads = stored ? JSON.parse(stored) : INITIAL_LEADS
+    } catch {
+      leads = INITIAL_LEADS
+    }
   }
 
   return leads.filter((l) => {
     const matchesSearch =
       !search ||
-      l.name.toLowerCase().includes(search.toLowerCase()) ||
-      l.email.toLowerCase().includes(search.toLowerCase()) ||
-      l.subject.toLowerCase().includes(search.toLowerCase()) ||
-      l.orgName.toLowerCase().includes(search.toLowerCase()) ||
-      l.message.toLowerCase().includes(search.toLowerCase())
+      l.name?.toLowerCase().includes(search.toLowerCase()) ||
+      l.email?.toLowerCase().includes(search.toLowerCase()) ||
+      l.subject?.toLowerCase().includes(search.toLowerCase()) ||
+      l.orgName?.toLowerCase().includes(search.toLowerCase()) ||
+      l.message?.toLowerCase().includes(search.toLowerCase())
 
     const matchesStatus = status === 'all' || l.status === status
-    const matchesOrg = orgId === 'all' || l.orgId === orgId
+    const currentOrgId = l.orgId || l.organizationId
+    const matchesOrg = orgId === 'all' || currentOrgId === orgId
 
     return matchesSearch && matchesStatus && matchesOrg
   })
@@ -286,6 +300,12 @@ export async function updateLeadStatus(leadId, { status, notes = '' }) {
     status,
     notes: notes || oldLead.notes,
     updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'leads', leadId), updatedLead, { merge: true })
+  } catch (err) {
+    console.warn('Firestore updateLeadStatus error:', err)
   }
 
   leads[index] = updatedLead

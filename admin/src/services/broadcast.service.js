@@ -11,95 +11,7 @@ import {
 } from 'firebase/firestore'
 import { logAdminAction } from './audit.service'
 
-const INITIAL_BROADCASTS = [
-  {
-    id: 'bc-001',
-    title: 'Scheduled Infrastructure Maintenance: Global Edge CDN Upgrade',
-    message:
-      'We will be conducting scheduled Edge routing upgrades on Sunday, Sep 01, 2026, from 02:00 AM to 04:00 AM IST. All production websites will remain online with zero downtime expected.',
-    type: 'maintenance',
-    displayStyle: 'top_banner',
-    targetAudience: 'all',
-    targetPlans: [],
-    targetBusinessTypes: [],
-    targetOrgIds: [],
-    startDate: '2026-08-28T00:00:00.000Z',
-    endDate: '2026-09-02T00:00:00.000Z',
-    isDismissible: true,
-    ctaLabel: 'View Status Dashboard',
-    ctaUrl: 'https://status.webbound.in',
-    status: 'active',
-    reachCount: 142,
-    dismissedCount: 38,
-    createdAt: '2026-08-28T10:00:00.000Z',
-    updatedAt: '2026-08-28T10:00:00.000Z',
-  },
-  {
-    id: 'bc-002',
-    title: 'Sanity Studio 3.52 Major Release: AI Image Tagging & Fast Caching',
-    message:
-      'Your Sanity Studio has been automatically upgraded with AI-powered image auto-alt tagging and instantaneous live previews on your staging links.',
-    type: 'feature_announcement',
-    displayStyle: 'notification_drawer',
-    targetAudience: 'by_type',
-    targetPlans: [],
-    targetBusinessTypes: ['portfolio', 'ecommerce'],
-    targetOrgIds: [],
-    startDate: '2026-08-25T00:00:00.000Z',
-    endDate: '2026-09-10T00:00:00.000Z',
-    isDismissible: true,
-    ctaLabel: 'Read Feature Guide',
-    ctaUrl: '/help-center/how-to-publish-projects-in-sanity-studio',
-    status: 'active',
-    reachCount: 94,
-    dismissedCount: 12,
-    createdAt: '2026-08-25T14:30:00.000Z',
-    updatedAt: '2026-08-25T14:30:00.000Z',
-  },
-  {
-    id: 'bc-003',
-    title: 'Bank Payment Gateway Settlement Schedule: Holiday Notice',
-    message:
-      'Due to banking holidays on Monday, Razorpay and Stripe bank account payouts will be processed on Tuesday morning.',
-    type: 'warning',
-    displayStyle: 'floating_modal',
-    targetAudience: 'by_type',
-    targetPlans: [],
-    targetBusinessTypes: ['ecommerce'],
-    targetOrgIds: [],
-    startDate: '2026-08-30T00:00:00.000Z',
-    endDate: '2026-09-02T00:00:00.000Z',
-    isDismissible: true,
-    ctaLabel: 'Learn More',
-    ctaUrl: '',
-    status: 'scheduled',
-    reachCount: 0,
-    dismissedCount: 0,
-    createdAt: '2026-08-29T11:00:00.000Z',
-    updatedAt: '2026-08-29T11:00:00.000Z',
-  },
-  {
-    id: 'bc-004',
-    title: 'Cloudflare DNS Zone Resolution Complete',
-    message: 'All custom domain records have verified SSL propagation across Asia-Pacific nodes.',
-    type: 'info',
-    displayStyle: 'top_banner',
-    targetAudience: 'all',
-    targetPlans: [],
-    targetBusinessTypes: [],
-    targetOrgIds: [],
-    startDate: '2026-08-10T00:00:00.000Z',
-    endDate: '2026-08-15T00:00:00.000Z',
-    isDismissible: true,
-    ctaLabel: '',
-    ctaUrl: '',
-    status: 'expired',
-    reachCount: 180,
-    dismissedCount: 110,
-    createdAt: '2026-08-10T09:00:00.000Z',
-    updatedAt: '2026-08-15T23:59:00.000Z',
-  },
-]
+const INITIAL_BROADCASTS = []
 
 export async function getBroadcasts({
   search = '',
@@ -109,22 +21,38 @@ export async function getBroadcasts({
   let broadcasts = []
 
   try {
-    const stored = localStorage.getItem('webbound_broadcasts_db')
-    if (stored) {
-      broadcasts = JSON.parse(stored)
-    } else {
-      broadcasts = INITIAL_BROADCASTS
+    const snapshot = await getDocs(collection(db, 'broadcasts'))
+    if (!snapshot.empty) {
+      broadcasts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
       localStorage.setItem('webbound_broadcasts_db', JSON.stringify(broadcasts))
+    } else {
+      const stored = localStorage.getItem('webbound_broadcasts_db')
+      broadcasts = stored ? JSON.parse(stored) : []
+      // If Firestore is empty but we have local broadcasts, sync them to Firestore
+      if (broadcasts.length > 0) {
+        for (const bc of broadcasts) {
+          try {
+            await setDoc(doc(db, 'broadcasts', bc.id), bc, { merge: true })
+          } catch (err) {
+            console.warn('Sync broadcast to Firestore error:', err)
+          }
+        }
+      }
     }
-  } catch {
-    broadcasts = INITIAL_BROADCASTS
+  } catch (e) {
+    try {
+      const stored = localStorage.getItem('webbound_broadcasts_db')
+      broadcasts = stored ? JSON.parse(stored) : []
+    } catch {
+      broadcasts = []
+    }
   }
 
   return broadcasts.filter((bc) => {
     const matchesSearch =
       !search ||
-      bc.title.toLowerCase().includes(search.toLowerCase()) ||
-      bc.message.toLowerCase().includes(search.toLowerCase())
+      bc.title?.toLowerCase().includes(search.toLowerCase()) ||
+      bc.message?.toLowerCase().includes(search.toLowerCase())
 
     const matchesType = type === 'all' || bc.type === type
     const matchesStatus = status === 'all' || bc.status === status
@@ -149,6 +77,12 @@ export async function createBroadcast(data) {
     dismissedCount: 0,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+  }
+
+  try {
+    await setDoc(doc(db, 'broadcasts', newBc.id), newBc)
+  } catch (e) {
+    console.warn('Firestore create broadcast warning:', e)
   }
 
   broadcasts.unshift(newBc)
@@ -177,6 +111,12 @@ export async function updateBroadcast(id, updateData) {
     updatedAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'broadcasts', id), updated, { merge: true })
+  } catch (e) {
+    console.warn('Firestore update broadcast warning:', e)
+  }
+
   broadcasts[index] = updated
   localStorage.setItem('webbound_broadcasts_db', JSON.stringify(broadcasts))
 
@@ -203,6 +143,12 @@ export async function toggleBroadcastStatus(id, newStatus) {
     updatedAt: new Date().toISOString(),
   }
 
+  try {
+    await setDoc(doc(db, 'broadcasts', id), { status: newStatus, updatedAt: updated.updatedAt }, { merge: true })
+  } catch (e) {
+    console.warn('Firestore toggle broadcast warning:', e)
+  }
+
   broadcasts[index] = updated
   localStorage.setItem('webbound_broadcasts_db', JSON.stringify(broadcasts))
 
@@ -221,6 +167,13 @@ export async function deleteBroadcast(id) {
   const broadcasts = await getBroadcasts()
   const bc = broadcasts.find((b) => b.id === id)
   const filtered = broadcasts.filter((b) => b.id !== id)
+
+  try {
+    await deleteDoc(doc(db, 'broadcasts', id))
+  } catch (e) {
+    console.warn('Firestore delete broadcast warning:', e)
+  }
+
   localStorage.setItem('webbound_broadcasts_db', JSON.stringify(filtered))
 
   await logAdminAction({

@@ -8,6 +8,7 @@ import {
   uploadWebsiteMedia,
   publishWebsiteChanges,
   DEFAULT_WEBSITE_DETAILS,
+  getInitialWebsiteDetails,
 } from '../services/website.service'
 import type { WebsiteContentData, MediaAsset } from '../types/website.types'
 import { useAuthContext } from '@/providers/AuthProvider'
@@ -23,6 +24,7 @@ export function useWebsiteContent() {
   const websiteQuery = useQuery({
     queryKey: ['websiteContent', user?.organizationId || 'default'],
     queryFn: () => getWebsiteDetails(user?.organizationId),
+    initialData: () => getInitialWebsiteDetails(),
     staleTime: 60 * 1000,
   })
 

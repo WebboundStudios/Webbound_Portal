@@ -34,11 +34,11 @@ export function SendInvoiceEmailModal({
       const dueDate = invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Due on Receipt'
 
       setRecipientEmail(recipient)
-      setSubject(`Tax Invoice ${invoiceNo} from Webbound Technologies - ${orgName}`)
+      setSubject(`Tax Invoice ${invoiceNo} - ${orgName}`)
 
       const bodyText = `Dear ${orgName} Team,
 
-Thank you for your continued partnership with Webbound Technologies.
+Thank you for your continued partnership.
 
 Please find attached your official GST Tax Invoice ${invoiceNo} for the amount of ${amountFormatted} (${invoice.description || 'Monthly Web Retainer & Maintenance Platform Services'}).
 
@@ -52,22 +52,15 @@ INVOICE SUMMARY:
 • Total Amount Payable: ${amountFormatted}
 --------------------------------------------------
 
-DIRECT BANK TRANSFER DETAILS (NEFT / RTGS / IMPS):
-• Account Name: Webbound Technologies LLP
-• Bank Name: HDFC Bank
-• Account Number: 50200088192341
-• IFSC Code: HDFC0000240
-• UPI ID: webbound@hdfcbank
+PAYMENT DETAILS:
+Please refer to your service agreement for payment instructions.
 
-You can also view, download, or verify this invoice in your Client Portal:
-https://client.webbound.in/billing
+You can view and download this invoice in your Client Portal.
 
-Please reply to this email with the transaction UTR / bank reference number once processed so our accounts team can promptly issue your payment receipt.
+Please reply through the Client Portal with your payment reference once processed.
 
 Warm regards,
-Webbound Accounts & Operations
-Webbound Technologies
-support@webbound.in | https://webbound.in`
+Accounts & Operations`
 
       setEmailBody(bodyText)
       setCopied(false)
@@ -124,7 +117,7 @@ support@webbound.in | https://webbound.in`
         {/* Form Body */}
         <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
           {/* Recipient Email & CC */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-medium text-text-secondary">Recipient Email (Client)</label>
               <Input
@@ -136,15 +129,6 @@ support@webbound.in | https://webbound.in`
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-text-secondary">CC (Accounts Copy)</label>
-              <Input
-                type="email"
-                value="billing@webbound.in"
-                readOnly
-                className="bg-surface-overlay text-xs h-8 font-mono text-text-tertiary"
-              />
-            </div>
           </div>
 
           {/* Subject Line */}

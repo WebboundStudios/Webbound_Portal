@@ -103,7 +103,7 @@ export function OptimizationChecklist({
         </div>
 
         <div className="p-3 rounded-xl bg-surface text-center text-[11px] text-text-secondary border border-border shadow-xs">
-          <span>Need custom storage expansion? Contact your Webbound lead.</span>
+          <span>Need custom storage expansion? Contact your account manager.</span>
         </div>
       </div>
     </div>

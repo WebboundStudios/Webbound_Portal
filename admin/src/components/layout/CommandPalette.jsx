@@ -166,7 +166,7 @@ export function CommandPalette() {
               <Kbd>↵</Kbd> Select
             </span>
           </div>
-          <span>Webbound Raycast Engine</span>
+          <span>Quick Actions</span>
         </div>
       </div>
     </div>

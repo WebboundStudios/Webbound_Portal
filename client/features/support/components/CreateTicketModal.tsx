@@ -105,7 +105,7 @@ export function CreateTicketModal({
               Create New Service Request
             </h2>
             <p className="text-xs text-text-secondary">
-              Submit your request directly to the Webbound engineering desk.
+              Submit your request directly to the engineering team.
             </p>
           </div>
 
@@ -203,7 +203,7 @@ export function CreateTicketModal({
             <input
               id="ticket-pageurl-input"
               type="url"
-              placeholder="https://aura-interiors.webbound.in/projects"
+              placeholder="https://www.example.com/projects"
               value={pageUrl}
               onChange={(e) => setPageUrl(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-xs text-text-primary placeholder:text-text-placeholder focus:outline-none focus:border-accent transition-colors"

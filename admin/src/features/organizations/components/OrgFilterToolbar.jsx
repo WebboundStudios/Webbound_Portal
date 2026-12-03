@@ -9,7 +9,7 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select'
-import { Search, Plus, RotateCcw } from 'lucide-react'
+import { Search, Plus, RotateCcw, Sparkles } from 'lucide-react'
 
 export function OrgFilterToolbar({
   search,
@@ -22,6 +22,8 @@ export function OrgFilterToolbar({
   setBusinessType,
   onReset,
   totalCount,
+  onSeedSampleClients,
+  isSeeding,
 }) {
   const statusOptions = [
     { value: 'all', label: 'All Statuses' },
@@ -65,6 +67,21 @@ export function OrgFilterToolbar({
 
         {/* Primary Actions */}
         <div className="flex items-center gap-2">
+          {onSeedSampleClients && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onSeedSampleClients}
+              disabled={isSeeding}
+              className="h-9 gap-1.5 text-xs text-text-secondary hover:text-accent border-dashed cursor-pointer"
+              title="Populate complete portfolio of sample clients"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-accent" />
+              <span>{isSeeding ? 'Adding Clients...' : 'Add Sample Clients'}</span>
+            </Button>
+          )}
+
           <Link to="/organizations/new">
             <Button className="h-9">
               <Plus className="w-4 h-4 mr-1" />

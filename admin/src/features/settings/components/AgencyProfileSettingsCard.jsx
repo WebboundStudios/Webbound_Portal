@@ -4,9 +4,9 @@ import { Input } from '@/components/ui/input'
 import { Building2, Check, Mail, Phone, MapPin, Receipt, Globe } from 'lucide-react'
 
 export function AgencyProfileSettingsCard({ settings, onUpdateSettings, isUpdating }) {
-  const [agencyName, setAgencyName] = useState(settings?.agencyName || 'Webbound Technologies')
-  const [supportEmail, setSupportEmail] = useState(settings?.supportEmail || 'support@webbound.in')
-  const [billingEmail, setBillingEmail] = useState(settings?.billingEmail || 'billing@webbound.in')
+  const [agencyName, setAgencyName] = useState(settings?.agencyName || 'Service Provider')
+  const [supportEmail, setSupportEmail] = useState(settings?.supportEmail || '')
+  const [billingEmail, setBillingEmail] = useState(settings?.billingEmail || '')
   const [supportPhone, setSupportPhone] = useState(settings?.supportPhone || '+91 98765 43210')
   const [gstin, setGstin] = useState(settings?.gstin || '27AABCU9603R1ZM')
   const [address, setAddress] = useState(

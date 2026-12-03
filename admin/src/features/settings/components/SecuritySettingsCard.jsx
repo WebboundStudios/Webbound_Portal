@@ -9,7 +9,7 @@ export function SecuritySettingsCard({ settings, onUpdateSettings, isUpdating })
   const [twoFactor, setTwoFactor] = useState(settings?.twoFactorEnforced ?? true)
   const [maintenance, setMaintenance] = useState(settings?.maintenanceMode ?? false)
   const [maintenanceMsg, setMaintenanceMsg] = useState(
-    settings?.maintenanceMessage || 'Webbound Admin is undergoing scheduled database maintenance.'
+    settings?.maintenanceMessage || 'The admin console is undergoing scheduled database maintenance.'
   )
   const [notifyOutage, setNotifyOutage] = useState(settings?.notifyOnCriticalOutage ?? true)
 

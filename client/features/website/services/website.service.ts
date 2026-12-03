@@ -19,7 +19,7 @@ export const DEFAULT_WEBSITE_DETAILS: WebsiteDetails = {
   id: 'site-default-001',
   organizationId: 'org-demo-001',
   name: 'Aura Interiors & Architecture',
-  url: 'https://aura-interiors.webbound.in',
+  url: 'https://aura-interiors.com',
   status: 'active',
   enabledFeatures: ALL_FEATURES,
   lastPublishedAt: 'Today at 09:45 AM',
@@ -96,7 +96,7 @@ export const DEFAULT_WEBSITE_DETAILS: WebsiteDetails = {
         category: 'Residential',
         description: 'A 6,500 sq ft panoramic hillside home with cantilevered living terraces.',
         imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-        projectUrl: 'https://aura-interiors.webbound.in/projects/glass-pavilion',
+        projectUrl: 'https://aura-interiors.com/projects/glass-pavilion',
       },
       {
         id: 'p-2',
@@ -104,7 +104,7 @@ export const DEFAULT_WEBSITE_DETAILS: WebsiteDetails = {
         category: 'Commercial',
         description: 'Open-concept atrium with sustainable timber accents and adaptive workspaces.',
         imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-        projectUrl: 'https://aura-interiors.webbound.in/projects/lumina-hq',
+        projectUrl: 'https://aura-interiors.com/projects/lumina-hq',
       },
     ],
   },
@@ -133,7 +133,7 @@ export const DEFAULT_WEBSITE_DETAILS: WebsiteDetails = {
       id: 'v-2-4-1',
       versionNumber: 'v2.4.1',
       summary: 'Updated hero section subheading & added Elena Rostova testimonial',
-      author: 'Webbound Production',
+      author: 'Production Team',
       createdAt: 'Today at 09:45 AM',
       isCurrent: true,
     },
@@ -141,7 +141,7 @@ export const DEFAULT_WEBSITE_DETAILS: WebsiteDetails = {
       id: 'v-2-4-0',
       versionNumber: 'v2.4.0',
       summary: 'Published Lumina Tech commercial case study to portfolio gallery',
-      author: 'Webbound Production',
+      author: 'Production Team',
       createdAt: 'Aug 14, 2026',
       isCurrent: false,
     },
@@ -156,7 +156,11 @@ export const DEFAULT_WEBSITE_DETAILS: WebsiteDetails = {
   ],
 }
 
-const STORAGE_KEY = 'website_details'
+export const STORAGE_KEY = 'website_details'
+
+export function getInitialWebsiteDetails(): WebsiteDetails {
+  return getStoredItem<WebsiteDetails>(STORAGE_KEY, DEFAULT_WEBSITE_DETAILS)
+}
 
 /**
  * Fetch website details and content with local persistence.
@@ -164,12 +168,14 @@ const STORAGE_KEY = 'website_details'
 export async function getWebsiteDetails(websiteId?: string): Promise<WebsiteDetails> {
   const stored = getStoredItem<WebsiteDetails>(STORAGE_KEY, DEFAULT_WEBSITE_DETAILS)
 
-  if (!websiteId || websiteId === 'site-default-001') {
+  if (!websiteId || websiteId === 'site-default-001' || websiteId.startsWith('org-demo') || websiteId.startsWith('org-store')) {
     return stored
   }
 
   try {
-    const doc = await fetchDoc<WebsiteDetails>('websiteContent', websiteId)
+    const fetchPromise = fetchDoc<WebsiteDetails>('websiteContent', websiteId)
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 800))
+    const doc = await Promise.race([fetchPromise, timeoutPromise])
     if (doc) {
       setStoredItem(STORAGE_KEY, doc)
       return doc

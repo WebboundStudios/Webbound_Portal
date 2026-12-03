@@ -1,74 +1,73 @@
 import React from 'react'
-import Image from 'next/image'
+import Link from 'next/link'
+import { Lock } from 'lucide-react'
 
 interface AuthCardProps {
-  title: string
-  subtitle: string
+  title?: string
+  subtitle?: string
   children: React.ReactNode
   footer?: React.ReactNode
+  showLogo?: boolean
 }
 
-export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
+export function AuthCard({
+  title = 'Client Portal',
+  subtitle = 'Log in to access your website, raise issues and manage your project.',
+  children,
+  footer,
+}: AuthCardProps) {
   return (
-    <div className="w-full max-w-[400px] mx-auto animate-fade-in">
-      {/* Header */}
-      <div className="mb-8 text-center">
-        {/* Mobile Logo Mark */}
-        <div className="flex lg:hidden justify-center mb-4">
-          <div className="relative w-12 h-12 rounded-2xl overflow-hidden shadow-md border border-border bg-surface">
-            <Image
-              src="/android-chrome-512x512.png"
-              alt="Webbound Logo"
-              width={48}
-              height={48}
-              className="w-full h-full object-cover"
-              priority
-            />
-          </div>
+    <div className="w-full max-w-[350px] sm:max-w-[400px] lg:max-w-[420px] mx-auto animate-fade-in flex flex-col items-center">
+      {/* Main Elevated White Card */}
+      <div className="w-full bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_10px_35px_rgba(0,0,0,0.05)] border border-slate-100/90 relative">
+
+        {/* Title & Subtitle */}
+        <div className="text-center mb-3 sm:mb-5">
+          <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 leading-tight">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="text-[11px] sm:text-xs text-slate-500 max-w-[280px] mx-auto leading-relaxed mt-0.5 sm:mt-1">
+              {subtitle}
+            </p>
+          )}
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent/20 mb-4">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-          Secure Client Portal
-        </div>
-
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">
-          {title}
-        </h1>
-        <p className="text-sm text-text-secondary leading-relaxed max-w-sm mx-auto">
-          {subtitle}
-        </p>
-      </div>
-
-      {/* Card */}
-      <div className={[
-        'rounded-2xl p-6 sm:p-7',
-        'bg-surface-raised',
-        'border border-border',
-        'shadow-lg',
-        'relative overflow-hidden',
-      ].join(' ')}>
-        {/* Top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
-
+        {/* Form Container */}
         {children}
 
+        {/* Optional Custom Footer */}
         {footer && (
-          <div className="mt-5 pt-5 border-t border-border text-center text-sm text-text-secondary">
+          <div className="mt-2.5 pt-2.5 border-t border-slate-100 text-center text-xs text-slate-500">
             {footer}
           </div>
         )}
+
+        {/* Inner Footnote: Secure access for our clients */}
+        <div className="relative mt-3.5 pt-2.5 sm:mt-5 sm:pt-3">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-slate-100" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-2.5 text-slate-400 text-[10px] sm:text-[11px] flex items-center gap-1.5 font-normal select-none">
+              <Lock className="w-3 h-3 text-slate-400" />
+              Secure access for our clients
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Security note */}
-      <div className="mt-6 text-center">
-        <p className="text-[11px] text-text-tertiary flex items-center justify-center gap-1.5">
-          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          Protected by Webbound Security
-        </p>
+      {/* External Footer below Card */}
+      <div className="mt-2.5 sm:mt-4 text-center space-y-0.5 sm:space-y-1 select-none">
+        <div className="flex items-center justify-center gap-2 text-[10px] sm:text-[11px] text-slate-500 font-medium">
+          <Link href="/privacy" className="hover:text-slate-700 transition-colors">
+            Privacy Policy
+          </Link>
+          <span className="text-slate-300">|</span>
+          <Link href="/terms" className="hover:text-slate-700 transition-colors">
+            Terms of Service
+          </Link>
+        </div>
       </div>
     </div>
   )

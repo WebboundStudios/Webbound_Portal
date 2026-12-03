@@ -13,7 +13,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 const auth = getAuth(app)
 
-const DEMO_EMAIL = "demo@webbound.in"
+const DEMO_EMAIL = "demo2@user.in"
 const DEMO_PASSWORD = "Password123!"
 
 async function run() {

@@ -1,4 +1,4 @@
-import { fetchDoc, updateDocument } from '@/lib/firebase/firestore'
+import { fetchDoc, fetchCollection, updateDocument } from '@/lib/firebase/firestore'
 import type {
   WebsiteHealthSummary,
   UptimeDayPoint,
@@ -28,7 +28,7 @@ function generateUptimeHistory(): UptimeDayPoint[] {
 
 export const DEFAULT_HEALTH_SUMMARY: WebsiteHealthSummary = {
   websiteId: 'site-default-001',
-  url: 'https://aura-interiors.webbound.in',
+  url: 'https://aura-interiors.com',
   overallScore: 98,
   statusLevel: 'optimal',
   lastCheckedAt: 'Just now (Continuous monitoring)',
@@ -137,5 +137,20 @@ export async function runHealthDiagnostics(
   return {
     ...DEFAULT_HEALTH_SUMMARY,
     lastCheckedAt: 'Just now (Verified Live)',
+  }
+}
+
+/**
+ * Fetch active incident reports published by the operations team.
+ */
+export async function getActiveIncidents(websiteId?: string): Promise<any[]> {
+  try {
+    const all = await fetchCollection<any>('incidents', [])
+    return all.filter(
+      (i) => i.status !== 'resolved' && (i.websiteId === websiteId || !websiteId || i.websiteId === 'all')
+    )
+  } catch (err) {
+    console.warn('Failed to fetch active incidents:', err)
+    return []
   }
 }

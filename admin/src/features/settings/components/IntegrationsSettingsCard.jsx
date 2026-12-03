@@ -14,7 +14,7 @@ export function IntegrationsSettingsCard() {
       icon: Cloud,
       iconColor: 'text-info',
       iconBg: 'bg-info-subtle border-info/20',
-      connectedAccount: 'webbound-agency-team',
+      connectedAccount: 'agency-team',
     },
     {
       id: 'firebase',
@@ -25,7 +25,7 @@ export function IntegrationsSettingsCard() {
       icon: Cpu,
       iconColor: 'text-warning',
       iconBg: 'bg-warning-subtle border-warning/20',
-      connectedAccount: 'webbound-portal-prod',
+      connectedAccount: 'portal-production',
     },
     {
       id: 'razorpay',
@@ -47,7 +47,7 @@ export function IntegrationsSettingsCard() {
       icon: Mail,
       iconColor: 'text-success',
       iconBg: 'bg-success-subtle border-success/20',
-      connectedAccount: 'mail.webbound.in',
+      connectedAccount: 'mail.example.com',
     },
   ]
 

@@ -3,6 +3,7 @@ import {
   signOut as firebaseSignOut,
   resetPassword as firebaseResetPassword,
 } from '@/lib/firebase/auth'
+import { fetchDoc } from '@/lib/firebase/firestore'
 import { setStoredItem, removeStoredItem } from '@/lib/storage/client-storage'
 import type { FirebaseError } from 'firebase/app'
 
@@ -22,7 +23,7 @@ export function formatAuthError(error: unknown): string {
     case 'auth/invalid-email':
       return 'The email address format is invalid.'
     case 'auth/user-disabled':
-      return 'This account has been disabled. Please contact Webbound support for assistance.'
+      return 'This account has been disabled. Please contact support for assistance.'
     case 'auth/too-many-requests':
       return 'Too many unsuccessful attempts. Access has been temporarily restricted for your security. Please try again later.'
     case 'auth/network-request-failed':
@@ -56,18 +57,18 @@ export function clearAuthCookie() {
 
 /**
  * Log in with email and password, obtaining ID token and setting session cookie.
- * Supports Studio Demo (`demo@webbound.in`) and E-Commerce Store Demo (`store@webbound.in`).
+ * Supports Studio Demo (`demo@example.com`) and E-Commerce Store Demo (`store@example.com`).
  */
 export async function loginWithEmail(email: string, password: string) {
   const normalizedEmail = email.trim().toLowerCase()
 
   // 1. Studio / Portfolio Demo Account
-  if (normalizedEmail === 'demo@webbound.in' && password === 'Password123!') {
+  if (normalizedEmail === 'demo@example.com' && password === 'Password123!') {
     const demoToken = 'webbound_demo_session_token_' + Date.now()
     setAuthCookie(demoToken)
     const userPayload = {
       uid: 'demo-user-webbound-001',
-      email: 'demo@webbound.in',
+      email: 'demo@example.com',
       displayName: 'Aura Architecture Studio',
       organizationId: 'org-demo-001',
     }
@@ -77,14 +78,14 @@ export async function loginWithEmail(email: string, password: string) {
 
   // 2. E-Commerce Store Demo Account
   if (
-    (normalizedEmail === 'store@webbound.in' || normalizedEmail === 'ecommerce@webbound.in') &&
+    (normalizedEmail === 'store@example.com' || normalizedEmail === 'ecommerce@example.com') &&
     password === 'Password123!'
   ) {
     const storeToken = 'webbound_store_session_token_' + Date.now()
     setAuthCookie(storeToken)
     const userPayload = {
       uid: 'demo-store-webbound-002',
-      email: 'store@webbound.in',
+      email: 'store@example.com',
       displayName: 'Aura Living Store',
       organizationId: 'org-store-002',
     }
@@ -92,12 +93,95 @@ export async function loginWithEmail(email: string, password: string) {
     return userPayload
   }
 
+  // 3. Dynamically Provisioned Client Accounts (Created via Admin Panel in Firestore or Local Cache)
+  try {
+    // Check Firestore client_credentials collection first
+    const remoteCred = await fetchDoc<{
+      userId?: string
+      email?: string
+      password?: string
+      displayName?: string
+      organizationName?: string
+      organizationId?: string
+      businessType?: string
+      role?: string
+    }>('client_credentials', normalizedEmail)
+
+    if (remoteCred && remoteCred.password === password) {
+      const sessionToken = 'webbound_client_session_' + Date.now()
+      setAuthCookie(sessionToken)
+      const userPayload = {
+        uid: remoteCred.userId || `user-${Date.now()}`,
+        email: remoteCred.email || normalizedEmail,
+        displayName: remoteCred.displayName || remoteCred.organizationName || 'Client',
+        organizationId: remoteCred.organizationId || 'org-demo-001',
+        businessType: remoteCred.businessType || 'portfolio',
+        role: remoteCred.role || 'CLIENT_OWNER',
+      }
+      setStoredItem('active_demo_user', userPayload)
+      return userPayload
+    }
+
+    // LocalStorage fallback (if offline)
+    const rawCreds = typeof window !== 'undefined' ? localStorage.getItem('webbound_client_credentials_db') : null
+    if (rawCreds) {
+      const credsList = JSON.parse(rawCreds)
+      const matched = credsList.find(
+        (c: { email: string; password?: string }) =>
+          c.email?.toLowerCase() === normalizedEmail && c.password === password
+      )
+      if (matched) {
+        const sessionToken = 'webbound_client_session_' + Date.now()
+        setAuthCookie(sessionToken)
+        const userPayload = {
+          uid: matched.userId || `user-${Date.now()}`,
+          email: matched.email,
+          displayName: matched.displayName || matched.organizationName,
+          organizationId: matched.organizationId,
+          businessType: matched.businessType || 'portfolio',
+          role: matched.role || 'CLIENT_OWNER',
+        }
+        setStoredItem('active_demo_user', userPayload)
+        return userPayload
+      }
+    }
+  } catch (e) {
+    console.warn('Client credentials check error:', e)
+  }
+
   try {
     const userCredential = await firebaseSignIn(email, password)
     const token = await userCredential.user.getIdToken()
     setAuthCookie(token)
-    removeStoredItem('active_demo_user')
-    return userCredential.user
+
+    // Lookup user in Firestore users collection for linked organizationId
+    let orgId = ''
+    let displayName = userCredential.user.displayName || email.split('@')[0]
+    let role = 'client_owner'
+
+    try {
+      const userDoc = await fetchDoc<{ organizationId?: string; role?: string; displayName?: string }>(
+        'users',
+        userCredential.user.uid
+      )
+      if (userDoc) {
+        if (userDoc.organizationId) orgId = userDoc.organizationId
+        if (userDoc.displayName) displayName = userDoc.displayName
+        if (userDoc.role) role = userDoc.role
+      }
+    } catch (e) {
+      console.warn('User profile fetch error:', e)
+    }
+
+    const userPayload = {
+      uid: userCredential.user.uid,
+      email: userCredential.user.email || email,
+      displayName,
+      organizationId: orgId,
+      role,
+    }
+    setStoredItem('active_demo_user', userPayload)
+    return userPayload
   } catch (error) {
     const fbError = error as FirebaseError
     if (fbError?.code === 'auth/configuration-not-found' || fbError?.code === 'auth/operation-not-allowed') {

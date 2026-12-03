@@ -1,4 +1,4 @@
-import { addDocument } from '@/lib/firebase/firestore'
+import { addDocument, fetchCollection } from '@/lib/firebase/firestore'
 import {
   getStoredItem,
   setStoredItem,
@@ -44,7 +44,7 @@ export const DEFAULT_ONBOARDING_STEPS: OnboardingStepItem[] = [
   },
   {
     id: 'step-5',
-    title: 'Schedule 30-Min Strategy Call with Webbound Lead',
+    title: 'Schedule a 30-Minute Strategy Call',
     description: 'Book your dedicated quarterly strategy consultation with your lead engineer.',
     completed: false,
     actionUrl: '/support',
@@ -85,4 +85,21 @@ export async function submitClientFeedback(
   } catch (err) {
     // Handled by local persistence
   }
+}
+
+/**
+ * Fetch feature roadmap and deliverables from Firestore roadmaps collection.
+ */
+export async function getRoadmapItems(organizationId?: string): Promise<any[]> {
+  try {
+    const items = await fetchCollection<any>('roadmaps', [])
+    if (items && items.length > 0) {
+      return items.filter(
+        (i) => i.isPublic || i.orgId === 'all' || (organizationId && i.orgId === organizationId)
+      )
+    }
+  } catch (err) {
+    console.warn('Failed to fetch roadmaps from Firestore:', err)
+  }
+  return []
 }

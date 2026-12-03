@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useOrganizations, useUpdateOrgStatus } from '@/hooks/useOrganizations'
+import { useOrganizations, useUpdateOrgStatus, useSeedSampleData } from '@/hooks/useOrganizations'
 import { OrgFilterToolbar } from '@/features/organizations/components/OrgFilterToolbar'
 import { OrgDataTable } from '@/features/organizations/components/OrgDataTable'
 import { OrgInspectorSheet } from '@/features/organizations/components/OrgInspectorSheet'
@@ -23,6 +23,11 @@ export function OrganizationsListPage() {
   })
 
   const updateStatusMutation = useUpdateOrgStatus()
+  const seedSampleDataMutation = useSeedSampleData()
+
+  const handleSeedSampleClients = async () => {
+    await seedSampleDataMutation.mutateAsync()
+  }
 
   const handleResetFilters = () => {
     setSearch('')
@@ -72,6 +77,8 @@ export function OrganizationsListPage() {
         setBusinessType={setBusinessType}
         onReset={handleResetFilters}
         totalCount={organizations.length}
+        onSeedSampleClients={handleSeedSampleClients}
+        isSeeding={seedSampleDataMutation.isPending}
       />
 
       {/* Data Table */}
@@ -80,6 +87,8 @@ export function OrganizationsListPage() {
         onSelectOrg={handleSelectOrg}
         onUpdateStatus={handleUpdateStatus}
         isLoading={isLoading}
+        onSeedSampleClients={handleSeedSampleClients}
+        isSeeding={seedSampleDataMutation.isPending}
       />
 
       {/* Slide-Out Inspector Sheet */}

@@ -10,6 +10,8 @@ export interface SidebarItem {
   /** If set, only show this item when this feature is enabled on the website */
   requiredFeature?: WebsiteFeature
   badge?: 'notifications'
+  /** If true, hidden from mobile navigation menus and drawers */
+  desktopOnly?: boolean
 }
 
 export interface SidebarSection {
@@ -45,6 +47,7 @@ export const SIDEBAR_CONFIG: SidebarSection[] = [
         href: APP_ROUTES.WEBSITE,
         icon: 'Globe',
         businessType: 'portfolio',
+        desktopOnly: true,
       },
       {
         label: 'Traffic & Analytics',
@@ -81,6 +84,7 @@ export const SIDEBAR_CONFIG: SidebarSection[] = [
         href: APP_ROUTES.WEBSITE,
         icon: 'Globe',
         businessType: 'ecommerce',
+        desktopOnly: true,
       },
       {
         label: 'Sales & Analytics',

@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useMemo } from 'react'
 import {
   Bug,
   Sparkles,
@@ -18,6 +18,7 @@ import type {
   TicketPriority,
 } from '../types/support.types'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Pagination } from '@/components/ui/Pagination'
 import { cn } from '@/lib/utils'
 
 interface TicketListProps {
@@ -35,6 +36,16 @@ export function TicketList({
   onCreateTicket,
   onClearFilters,
 }: TicketListProps) {
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(5)
+
+  const totalPages = Math.max(1, Math.ceil(tickets.length / pageSize))
+  const safePage = Math.min(currentPage, totalPages)
+
+  const paginatedTickets = useMemo(() => {
+    const start = (safePage - 1) * pageSize
+    return tickets.slice(start, start + pageSize)
+  }, [tickets, safePage, pageSize])
   const getCategoryMeta = (cat: TicketCategory) => {
     switch (cat) {
       case 'bug':
@@ -97,124 +108,118 @@ export function TicketList({
               }
             : undefined
         }
-        tip="Your dedicated Webbound manager typically responds to new tickets in under 45 minutes."
+        tip="Your dedicated account manager typically responds to new tickets in under 45 minutes."
       />
     )
   }
 
   return (
-    <div
-      role="region"
-      aria-label="Support tickets list"
-      className="space-y-3"
-    >
-      {tickets.map((ticket) => {
-        const cat = getCategoryMeta(ticket.category)
-        const CategoryIcon = cat.icon
+    <div className="space-y-4">
+      <div className="space-y-3" role="feed" aria-label="Support tickets list">
+        {paginatedTickets.map((ticket) => {
+          const cat = getCategoryMeta(ticket.category)
+          const CategoryIcon = cat.icon
 
-        return (
-          <div
-            key={ticket.id}
-            onClick={() => onSelectTicket(ticket.id)}
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                onSelectTicket(ticket.id)
-              }
-            }}
-            className="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border hover:border-border-strong focus-visible:ring-2 focus-visible:ring-accent transition-all duration-150 cursor-pointer group space-y-3 shadow-sm"
-          >
-            {/* Top Row: Meta Badges & Status Selector */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-mono font-bold text-text-primary">
-                  #{ticket.ticketNumber}
-                </span>
-
-                <div
-                  className={cn(
-                    'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold',
-                    cat.color
-                  )}
-                >
-                  <CategoryIcon className="w-3 h-3" />
-                  <span>{cat.label}</span>
-                </div>
-
-                <span
-                  className={cn(
-                    'px-2 py-0.5 rounded-lg border text-[10px] font-semibold uppercase tracking-wider',
-                    getPriorityBadge(ticket.priority)
-                  )}
-                >
-                  {ticket.priority}
-                </span>
-              </div>
-
-              {/* Status selector */}
-              <div onClick={(e) => e.stopPropagation()}>
-                <select
-                  value={ticket.status}
-                  aria-label={`Status for ticket #${ticket.ticketNumber}`}
-                  onChange={(e) =>
-                    onUpdateStatus(ticket.id, e.target.value as TicketStatus)
-                  }
-                  className={cn(
-                    'px-2.5 py-1 rounded-lg text-xs font-semibold border focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer bg-surface capitalize min-h-[30px]',
-                    getStatusBadge(ticket.status)
-                  )}
-                >
-                  <option value="open" className="bg-surface text-amber-500">
-                    Open
-                  </option>
-                  <option value="in_progress" className="bg-surface text-accent">
-                    In Progress
-                  </option>
-                  <option value="resolved" className="bg-surface text-emerald-500">
-                    Resolved
-                  </option>
-                  <option value="closed" className="bg-surface text-text-tertiary">
-                    Closed
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            {/* Ticket Subject & Excerpt */}
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-text-primary group-hover:text-accent transition-colors">
-                {ticket.title}
-              </h3>
-              <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
-                {ticket.description}
-              </p>
-            </div>
-
-            {/* Bottom Footer: Engineer Assigned, Message Count, Date */}
-            <div className="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-text-tertiary">
-              <div className="flex flex-wrap items-center gap-4">
-                {ticket.assignedTo && (
-                  <div className="flex items-center gap-1.5 text-text-secondary">
-                    <User className="w-3.5 h-3.5 text-accent" />
-                    <span>{ticket.assignedTo}</span>
+          return (
+            <div
+              key={ticket.id}
+              onClick={() => onSelectTicket(ticket.id)}
+              className="p-5 rounded-2xl bg-surface-raised border border-border hover:border-border-subtle transition-all duration-150 space-y-3 cursor-pointer shadow-xs group"
+            >
+              {/* Header: Category Badge + Priority Badge + Status Select */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className={cn(
+                      'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold',
+                      cat.color
+                    )}
+                  >
+                    <CategoryIcon className="w-3.5 h-3.5" />
+                    <span>{cat.label}</span>
                   </div>
-                )}
 
-                <div className="flex items-center gap-1.5 text-text-tertiary">
-                  <MessageSquare className="w-3.5 h-3.5 text-text-placeholder" />
-                  <span>{ticket.messages.length} messages</span>
+                  <span
+                    className={cn(
+                      'px-2 py-0.5 rounded-md text-[10px] font-bold border uppercase tracking-wider',
+                      getPriorityBadge(ticket.priority)
+                    )}
+                  >
+                    {ticket.priority}
+                  </span>
+
+                  <span className="text-xs font-mono text-text-tertiary">
+                    #{ticket.id}
+                  </span>
+                </div>
+
+                {/* Status Dropdown */}
+                <div onClick={(e) => e.stopPropagation()}>
+                  <select
+                    value={ticket.status}
+                    onChange={(e) =>
+                      onUpdateStatus(ticket.id, e.target.value as TicketStatus)
+                    }
+                    aria-label={`Update status for ticket #${ticket.id}`}
+                    className={cn(
+                      'px-2.5 py-1 rounded-lg text-xs font-semibold border focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer bg-surface min-h-[32px]',
+                      getStatusBadge(ticket.status)
+                    )}
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                  </select>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] text-text-tertiary">{ticket.updatedAt}</span>
-                <ChevronRight className="w-4 h-4 text-text-placeholder group-hover:text-text-primary transition-colors" />
+              {/* Ticket Subject & Excerpt */}
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-text-primary group-hover:text-accent transition-colors">
+                  {ticket.title}
+                </h3>
+                <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
+                  {ticket.description}
+                </p>
+              </div>
+
+              {/* Bottom Footer: Engineer Assigned, Message Count, Date */}
+              <div className="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-text-tertiary">
+                <div className="flex flex-wrap items-center gap-4">
+                  {ticket.assignedTo && (
+                    <div className="flex items-center gap-1.5 text-text-secondary">
+                      <User className="w-3.5 h-3.5 text-accent" />
+                      <span>{ticket.assignedTo}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-1.5 text-text-tertiary">
+                    <MessageSquare className="w-3.5 h-3.5 text-text-placeholder" />
+                    <span>{ticket.messages.length} messages</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] text-text-tertiary">{ticket.updatedAt}</span>
+                  <ChevronRight className="w-4 h-4 text-text-placeholder group-hover:text-text-primary transition-colors" />
+                </div>
               </div>
             </div>
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
+
+      {/* Pagination */}
+      <Pagination
+        currentPage={safePage}
+        totalPages={totalPages}
+        totalItems={tickets.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+        itemLabel="tickets"
+      />
     </div>
   )
 }

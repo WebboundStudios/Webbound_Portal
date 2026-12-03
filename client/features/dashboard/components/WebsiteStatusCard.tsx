@@ -26,8 +26,7 @@ export function WebsiteStatusCard({ website }: WebsiteStatusCardProps) {
       'transition-all duration-200'
     )}>
       {/* Subtle decorative accent */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-border-strong via-border to-transparent opacity-60 dark:from-accent dark:via-purple-500" />
-      <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent/5 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-border-strong via-border to-transparent opacity-60 dark:from-accent dark:via-accent/40" />
 
       <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         {/* Left info */}
@@ -41,7 +40,7 @@ export function WebsiteStatusCard({ website }: WebsiteStatusCardProps) {
               </span>
               Website Online & Healthy
             </div>
-            <span className="text-xs text-text-tertiary font-medium">Managed by Webbound</span>
+            <span className="text-xs text-text-tertiary font-medium">Managed by your service team</span>
           </div>
 
           {/* Site name & URL */}
